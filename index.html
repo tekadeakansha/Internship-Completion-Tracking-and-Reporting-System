@@ -1,0 +1,2665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InternTrack — Completion & Reporting</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --accent:#3B6D11;--accent-light:#EAF3DE;--accent-mid:#639922;
+      --color-background-primary:#ffffff;
+      --color-background-secondary:#f7f7f5;
+      --color-background-tertiary:#f0efe9;
+      --color-text-primary:#1a1916;
+      --color-text-secondary:#6b6a64;
+      --color-text-tertiary:#9e9c95;
+      --color-border-secondary:#dddbd4;
+      --color-border-tertiary:#e9e8e2;
+      --border-radius-md:6px;
+      --border-radius-lg:10px;
+      --font-sans:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    }
+    body{font-family:var(--font-sans);background:var(--color-background-tertiary)}
+    .app{display:flex;min-height:100vh}
+    .sidebar{width:220px;flex-shrink:0;background:var(--color-background-primary);border-right:0.5px solid var(--color-border-tertiary);padding:1.5rem 0;display:flex;flex-direction:column;gap:4px;position:fixed;top:0;left:0;height:100vh;z-index:10;overflow-y:auto}
+    .logo{padding:0 1.25rem 1.25rem;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:0.75rem}
+    .logo h1{font-size:15px;font-weight:600;color:var(--color-text-primary);display:flex;align-items:center;gap:7px}
+    .logo p{font-size:11px;color:var(--color-text-secondary);margin-top:3px;margin-left:23px}
+    .nav-group{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-tertiary);padding:6px 1.25rem 2px;margin-top:4px}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:8px 1.25rem;font-size:13px;color:var(--color-text-secondary);cursor:pointer;transition:all .15s;border-left:2px solid transparent}
+    .nav-item:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+    .nav-item.active{background:#EAF3DE;color:#3B6D11;border-left-color:#3B6D11;font-weight:500}
+    .nav-item i{font-size:16px}
+    .main{flex:1;margin-left:220px;overflow:hidden}
+    .topbar{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:0 2rem;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:9}
+    .topbar h2{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+    .topbar-right{display:flex;align-items:center;gap:10px}
+    .btn{padding:7px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s;white-space:nowrap}
+    .btn:hover{background:var(--color-background-secondary)}
+    .btn-primary{background:#3B6D11;color:#fff;border-color:#3B6D11}
+    .btn-primary:hover{background:#2e5a0d}
+    .btn-danger{background:#fff;color:#A32D2D;border-color:#f09595}
+    .btn-danger:hover{background:#FCEBEB}
+    .btn-purple{background:#7C3AED;color:#fff;border-color:#7C3AED}
+    .btn-purple:hover{background:#6D28D9}
+    .content{padding:1.5rem 2rem;overflow-y:auto;height:calc(100vh - 56px)}
+    .metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1.5rem}
+    .metric{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem}
+    .metric-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+    .metric-val{font-size:26px;font-weight:500;color:var(--color-text-primary);line-height:1}
+    .metric-sub{font-size:11px;color:var(--color-text-secondary);margin-top:4px}
+    .metric-val.green{color:#3B6D11}.metric-val.amber{color:#BA7517}.metric-val.red{color:#A32D2D}.metric-val.purple{color:#7C3AED}
+    .section-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1.25rem}
+    .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+    .section-title{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th{text-align:left;padding:8px 10px;font-size:11px;font-weight:500;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary);text-transform:uppercase;letter-spacing:.03em}
+    td{padding:10px 10px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);vertical-align:middle}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:var(--color-background-secondary)}
+    .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:500}
+    .badge-green{background:#EAF3DE;color:#3B6D11}
+    .badge-amber{background:#FAEEDA;color:#854F0B}
+    .badge-red{background:#FCEBEB;color:#A32D2D}
+    .badge-blue{background:#E6F1FB;color:#185FA5}
+    .badge-gray{background:#F1EFE8;color:#5F5E5A}
+    .badge-purple{background:#EEEDFE;color:#534AB7}
+    .badge-teal{background:#E1F5EE;color:#0F6E56}
+    /* Domain difficulty badges */
+    .domain-average{background:#E6F1FB;color:#185FA5;border:1px solid #BEDAF5}
+    .domain-medium{background:#FAEEDA;color:#854F0B;border:1px solid #F2C97B}
+    .domain-hard{background:#FCEBEB;color:#A32D2D;border:1px solid #F09595}
+    /* Internship type badges */
+    .type-major{background:#EDE9FE;color:#5B21B6;border:1px solid #C4B5FD}
+    .type-minor{background:#F0FDF4;color:#15803D;border:1px solid #86EFAC}
+    /* Skill tags */
+    .skill-tag{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:20px;font-size:11px;background:var(--color-background-tertiary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary);margin:2px}
+    .skill-tags{display:flex;flex-wrap:wrap;gap:2px}
+    .progress-bar{height:6px;background:var(--color-background-tertiary);border-radius:3px;overflow:hidden;min-width:80px}
+    .progress-fill{height:100%;border-radius:3px;transition:width .4s ease}
+    .progress-green{background:#3B6D11}.progress-amber{background:#BA7517}.progress-red{background:#A32D2D}
+    .avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+    .av-teal{background:#E1F5EE;color:#0F6E56}.av-blue{background:#E6F1FB;color:#185FA5}.av-purple{background:#EEEDFE;color:#534AB7}.av-coral{background:#FAECE7;color:#993C1D}.av-amber{background:#FAEEDA;color:#854F0B}.av-rose{background:#FFE4E6;color:#9F1239}.av-sky{background:#E0F2FE;color:#0369A1}
+    .intern-info{display:flex;align-items:center;gap:10px}
+    .intern-name{font-weight:500;font-size:13px;color:var(--color-text-primary)}
+    .intern-dept{font-size:11px;color:var(--color-text-secondary)}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem}
+    .three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.25rem;margin-bottom:1.25rem}
+    .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;align-items:center;justify-content:center}
+    .modal-bg.open{display:flex}
+    .modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);padding:1.5rem;width:500px;max-width:95vw;border:0.5px solid var(--color-border-tertiary);max-height:90vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.12)}
+    .modal h3{font-size:15px;font-weight:500;margin-bottom:1.25rem;color:var(--color-text-primary);display:flex;align-items:center;gap:8px}
+    .form-group{margin-bottom:1rem}
+    .form-label{font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:5px;display:block}
+    input,select,textarea{width:100%;padding:7px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary);outline:none;transition:border-color .15s;font-family:var(--font-sans)}
+    input:focus,select:focus,textarea:focus{border-color:#3B6D11;box-shadow:0 0 0 2px rgba(59,109,17,.1)}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+    .modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:1.25rem;padding-top:1rem;border-top:0.5px solid var(--color-border-tertiary)}
+    .search-bar{display:flex;align-items:center;gap:8px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:6px 10px;flex:1;max-width:280px}
+    .search-bar input{border:none;background:transparent;padding:0;font-size:13px;outline:none;box-shadow:none}
+    .filter-row{display:flex;align-items:center;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+    .select-sm{padding:5px 8px;font-size:12px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary);color:var(--color-text-primary);width:auto}
+    .detail-panel{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;font-size:13px}
+    .detail-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary);align-items:center;gap:8px}
+    .detail-row:last-child{border-bottom:none}
+    .detail-key{color:var(--color-text-secondary);flex-shrink:0}
+    .detail-val{font-weight:500;color:var(--color-text-primary);text-align:right}
+    .task-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+    .task-item:last-child{border-bottom:none}
+    .task-check{width:17px;height:17px;border-radius:4px;border:1.5px solid var(--color-border-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .15s}
+    .task-check.done{background:#3B6D11;border-color:#3B6D11}
+    .task-check:hover:not(.done){border-color:#3B6D11}
+    .task-text{flex:1;font-size:13px;color:var(--color-text-primary)}
+    .task-text.done{text-decoration:line-through;color:var(--color-text-secondary)}
+    .ai-loading{display:flex;align-items:center;gap:10px;color:var(--color-text-secondary);font-size:13px;padding:1.5rem 0}
+    .dot-pulse{display:flex;gap:4px}
+    .dot-pulse span{width:7px;height:7px;border-radius:50%;background:#3B6D11;animation:pulse 1.2s infinite}
+    .dot-pulse span:nth-child(2){animation-delay:.2s}
+    .dot-pulse span:nth-child(3){animation-delay:.4s}
+    @keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
+    .chart-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px}
+    .chart-bar-label{width:90px;color:var(--color-text-secondary);text-align:right;flex-shrink:0;font-size:11px}
+    .chart-bar-outer{flex:1;height:20px;background:var(--color-background-tertiary);border-radius:3px;overflow:hidden}
+    .chart-bar-inner{height:100%;border-radius:3px;background:#3B6D11;transition:width .6s ease}
+    .chart-bar-count{width:30px;color:var(--color-text-secondary);font-size:11px}
+    .empty{text-align:center;padding:3rem 1rem;color:var(--color-text-secondary);font-size:13px}
+    .empty i{font-size:32px;display:block;margin-bottom:8px;opacity:.4}
+    .activity-item{display:flex;gap:12px;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+    .activity-item:last-child{border-bottom:none}
+    .activity-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+    .activity-text{font-size:12px;color:var(--color-text-secondary);line-height:1.5}
+    .activity-time{font-size:11px;color:var(--color-text-tertiary);margin-top:2px}
+    .cert-card{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:1.25rem;text-align:center;border:0.5px solid var(--color-border-tertiary);transition:box-shadow .15s}
+    .cert-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.06)}
+    .cert-card.issued{border-color:#C0DD97;background:#EAF3DE}
+    .toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1a1916;color:#fff;padding:10px 16px;border-radius:var(--border-radius-md);font-size:13px;z-index:999;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none}
+    .toast.show{opacity:1;transform:translateY(0)}
+    .confirm-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;align-items:center;justify-content:center}
+    .confirm-bg.open{display:flex}
+    .confirm-box{background:var(--color-background-primary);border-radius:var(--border-radius-lg);padding:1.5rem;width:360px;border:0.5px solid var(--color-border-tertiary);box-shadow:0 8px 40px rgba(0,0,0,.12)}
+    .confirm-box h4{font-size:14px;font-weight:500;margin-bottom:6px}
+    .confirm-box p{font-size:13px;color:var(--color-text-secondary);margin-bottom:1.25rem;line-height:1.5}
+    /* Contact page */
+    .contact-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;display:flex;gap:14px;align-items:flex-start;transition:box-shadow .15s}
+    .contact-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.06)}
+    .contact-info{flex:1}
+    .contact-name{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+    .contact-role{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+    .contact-details{margin-top:10px;display:flex;flex-direction:column;gap:5px}
+    .contact-detail-row{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--color-text-secondary)}
+    .contact-detail-row a{color:#185FA5;text-decoration:none}
+    .contact-detail-row a:hover{text-decoration:underline}
+    /* Domain legend */
+    .domain-legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+    .domain-legend-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--color-text-secondary)}
+    .domain-legend-dot{width:10px;height:10px;border-radius:50%}
+    /* Tabs */
+    .tab-bar{display:flex;gap:2px;background:var(--color-background-tertiary);border-radius:var(--border-radius-md);padding:3px;margin-bottom:1.25rem;width:fit-content}
+    .tab-btn{padding:5px 14px;border-radius:5px;font-size:12px;cursor:pointer;border:none;background:transparent;color:var(--color-text-secondary);transition:all .15s;font-weight:500}
+    .tab-btn.active{background:var(--color-background-primary);color:var(--color-text-primary);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+    /* Report export area */
+    .report-export-bar{display:flex;gap:8px;align-items:center;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 14px;margin-bottom:1rem}
+    .report-stat{text-align:center;padding:0 16px;border-right:1px solid var(--color-border-tertiary)}
+    .report-stat:last-child{border-right:none}
+    .report-stat-val{font-size:20px;font-weight:600;color:var(--color-text-primary)}
+    .report-stat-label{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+    /* Attendance grid */
+    .att-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:6px}
+    .att-cell{aspect-ratio:1;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;cursor:pointer;transition:all .15s;border:1px solid transparent;position:relative;min-height:22px}
+    .att-present{background:#EAF3DE;color:#3B6D11;border-color:#C0DD97}
+    .att-absent{background:#FCEBEB;color:#A32D2D;border-color:#F09595}
+    .att-late{background:#FAEEDA;color:#854F0B;border-color:#F2C97B}
+    .att-holiday{background:#F1EFE8;color:#9e9c95;border-color:#dddbd4}
+    .att-empty{background:var(--color-background-tertiary);color:var(--color-text-tertiary);border-color:var(--color-border-tertiary)}
+    .att-cell:hover{transform:scale(1.15);z-index:2}
+    .att-legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+    .att-legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-text-secondary)}
+    .att-legend-dot{width:10px;height:10px;border-radius:2px}
+    .deadline-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600}
+    .deadline-ontime{background:#EAF3DE;color:#3B6D11}
+    .deadline-late{background:#FCEBEB;color:#A32D2D}
+    .deadline-pending{background:#FAEEDA;color:#854F0B}
+    .deadline-missing{background:#F1EFE8;color:#5F5E5A}
+    .att-summary-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+    .att-summary-row:last-child{border-bottom:none}
+    .att-bar-wrap{flex:1}
+    .att-stat-chip{font-size:10px;padding:1px 7px;border-radius:20px;font-weight:500}
+    .week-tab-content{display:none}.week-tab-content.active{display:block}
+    @media(max-width:700px){.sidebar{display:none}.main{margin-left:0}.metric-grid{grid-template-columns:1fr 1fr}.two-col,.three-col{grid-template-columns:1fr}.content{padding:1rem}}
+
+    /* ---- Auth Screen ---- */
+    .auth-screen{position:fixed;inset:0;background:var(--color-background-tertiary);z-index:9999;display:flex;align-items:center;justify-content:center}
+    .auth-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:14px;padding:2.5rem 2rem;width:380px;max-width:95vw;box-shadow:0 8px 48px rgba(0,0,0,.10)}
+    .auth-logo{display:flex;align-items:center;gap:10px;margin-bottom:1.75rem}
+    .auth-logo-icon{width:40px;height:40px;background:#EAF3DE;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#3B6D11;font-size:20px}
+    .auth-logo h2{font-size:18px;font-weight:600;color:var(--color-text-primary)}
+    .auth-logo p{font-size:11px;color:var(--color-text-secondary)}
+    .auth-tabs{display:flex;gap:2px;background:var(--color-background-tertiary);border-radius:var(--border-radius-md);padding:3px;margin-bottom:1.5rem}
+    .auth-tab{flex:1;padding:6px;border-radius:5px;font-size:13px;cursor:pointer;border:none;background:transparent;color:var(--color-text-secondary);transition:all .15s;font-weight:500;text-align:center}
+    .auth-tab.active{background:var(--color-background-primary);color:var(--color-text-primary);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+    .auth-role-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1.25rem}
+    .auth-role-card{border:1.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:14px 12px;cursor:pointer;transition:all .2s;text-align:center}
+    .auth-role-card:hover{border-color:#3B6D11;background:#EAF3DE}
+    .auth-role-card.selected{border-color:#3B6D11;background:#EAF3DE}
+    .auth-role-card i{font-size:26px;display:block;margin-bottom:6px}
+    .auth-role-card .role-name{font-size:13px;font-weight:600;color:var(--color-text-primary)}
+    .auth-role-card .role-desc{font-size:10px;color:var(--color-text-secondary);margin-top:2px;line-height:1.4}
+    .auth-error{background:#FCEBEB;border:0.5px solid #F09595;border-radius:var(--border-radius-md);padding:8px 12px;font-size:12px;color:#A32D2D;margin-bottom:1rem;display:none}
+    .auth-divider{display:flex;align-items:center;gap:10px;margin:1rem 0;color:var(--color-text-tertiary);font-size:11px}
+    .auth-divider::before,.auth-divider::after{content:'';flex:1;height:0.5px;background:var(--color-border-tertiary)}
+    .auth-hint{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-size:11px;color:var(--color-text-secondary);margin-top:1rem;line-height:1.6}
+    .auth-hint b{color:var(--color-text-primary)}
+
+    /* ---- User badge in topbar ---- */
+    .user-badge{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);cursor:pointer;transition:all .15s;background:var(--color-background-primary)}
+    .user-badge:hover{background:var(--color-background-secondary)}
+    .user-badge-avatar{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+    .user-badge-name{font-size:12px;font-weight:500;color:var(--color-text-primary)}
+    .user-badge-role{font-size:10px;color:var(--color-text-secondary)}
+
+    /* ---- User-only lock overlay ---- */
+    .locked-overlay{position:absolute;inset:0;background:rgba(247,247,245,.85);border-radius:var(--border-radius-lg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:5;backdrop-filter:blur(2px)}
+    .locked-overlay i{font-size:28px;color:var(--color-text-tertiary)}
+    .locked-overlay p{font-size:12px;color:var(--color-text-secondary);text-align:center}
+
+    /* Disabled nav */
+    .nav-item.nav-disabled{opacity:.4;pointer-events:none;cursor:default}
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     AUTH SCREEN
+     ============================================================ -->
+<div class="auth-screen" id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon"><i class="ti ti-building"></i></div>
+      <div>
+        <h2>InternTrack</h2>
+        <p>Completion &amp; Reporting System</p>
+      </div>
+    </div>
+
+    <!-- Tabs: Sign In / Register -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-signin" onclick="switchAuthTab('signin')">Sign In</button>
+      <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Register</button>
+    </div>
+
+    <!-- Error box -->
+    <div class="auth-error" id="auth-error"></div>
+
+    <!-- ---- SIGN IN FORM ---- -->
+    <div id="signin-form">
+      <div class="form-group" style="margin-bottom:1rem">
+        <label class="form-label">Email</label>
+        <input type="email" id="si-email" placeholder="you@example.com" onkeydown="if(event.key==='Enter')doSignIn()">
+      </div>
+      <div class="form-group" style="margin-bottom:1.25rem">
+        <label class="form-label">Password</label>
+        <div style="position:relative">
+          <input type="password" id="si-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doSignIn()">
+          <button onclick="togglePw('si-pass',this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:transparent;cursor:pointer;color:var(--color-text-tertiary);font-size:14px"><i class="ti ti-eye"></i></button>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:10px" onclick="doSignIn()">Sign In</button>
+      <div class="auth-divider">or sign in as demo user</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" style="flex:1;justify-content:center;font-size:12px" onclick="quickLogin('admin@interntrack.com','admin123')"><i class="ti ti-shield-check"></i> Admin Demo</button>
+        <button class="btn" style="flex:1;justify-content:center;font-size:12px" onclick="quickLogin('priya@iit.ac.in','intern123')"><i class="ti ti-user"></i> Intern Demo</button>
+      </div>
+      <div class="auth-hint">
+        <b>Admin:</b> admin@interntrack.com / admin123<br>
+        <b>Intern:</b> any intern email / intern123
+      </div>
+    </div>
+
+    <!-- ---- REGISTER FORM ---- -->
+    <div id="register-form" style="display:none">
+      <div style="margin-bottom:1rem">
+        <div style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px">I am registering as:</div>
+        <div class="auth-role-grid">
+          <div class="auth-role-card selected" id="role-card-intern" onclick="selectRole('intern')">
+            <i class="ti ti-user" style="color:#185FA5"></i>
+            <div class="role-name">Intern</div>
+            <div class="role-desc">View &amp; update my own profile, tasks, attendance</div>
+          </div>
+          <div class="auth-role-card" id="role-card-admin" onclick="selectRole('admin')">
+            <i class="ti ti-shield-check" style="color:#3B6D11"></i>
+            <div class="role-name">Admin</div>
+            <div class="role-desc">Full access — manage all interns &amp; reports</div>
+          </div>
+        </div>
+        <input type="hidden" id="reg-role" value="intern">
+      </div>
+      <div class="form-row" style="margin-bottom:0">
+        <div class="form-group"><label class="form-label">First name *</label><input type="text" id="reg-fname" placeholder="Priya"></div>
+        <div class="form-group"><label class="form-label">Last name *</label><input type="text" id="reg-lname" placeholder="Sharma"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Email *</label><input type="email" id="reg-email" placeholder="priya@iit.ac.in"></div>
+      <div class="form-group" style="margin-bottom:1.25rem">
+        <label class="form-label">Password *</label>
+        <div style="position:relative">
+          <input type="password" id="reg-pass" placeholder="Min 6 characters" onkeydown="if(event.key==='Enter')doRegister()">
+          <button onclick="togglePw('reg-pass',this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:transparent;cursor:pointer;color:var(--color-text-tertiary);font-size:14px"><i class="ti ti-eye"></i></button>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:10px" onclick="doRegister()">Create Account</button>
+      <div class="auth-hint" style="margin-top:.75rem">
+        Admin accounts require a <b>secret code</b> on next screen. Interns are automatically linked to their profile by email.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Admin secret code dialog (shown during admin register) -->
+<div class="confirm-bg" id="admin-secret-bg">
+  <div class="confirm-box" style="width:340px">
+    <h4 style="display:flex;align-items:center;gap:8px"><i class="ti ti-lock" style="color:#3B6D11"></i> Admin Verification</h4>
+    <p style="margin-bottom:1rem">Enter the admin secret code to create an admin account.</p>
+    <div class="form-group"><label class="form-label">Secret code</label><input type="password" id="admin-secret-input" placeholder="Enter code" onkeydown="if(event.key==='Enter')verifyAdminSecret()"></div>
+    <div class="auth-error" id="secret-error" style="display:none;margin-bottom:.5rem"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:.75rem">
+      <button class="btn" onclick="document.getElementById('admin-secret-bg').classList.remove('open')">Cancel</button>
+      <button class="btn btn-primary" onclick="verifyAdminSecret()">Verify &amp; Register</button>
+    </div>
+    <div class="auth-hint" style="margin-top:.75rem">Demo secret code: <b>ADMIN2024</b></div>
+  </div>
+</div>
+
+<div class="app">
+  <div class="sidebar" id="sidebar">
+    <div class="logo">
+      <h1><i class="ti ti-building" style="font-size:15px"></i> InternTrack</h1>
+      <p>Completion &amp; Reporting</p>
+    </div>
+    <div class="nav-group">Main</div>
+    <div class="nav-item active" onclick="switchPage('dashboard')" id="nav-dashboard"><i class="ti ti-layout-dashboard"></i> Dashboard</div>
+    <div class="nav-item" onclick="switchPage('interns')" id="nav-interns"><i class="ti ti-users"></i> Interns</div>
+    <div class="nav-item" onclick="switchPage('tasks')" id="nav-tasks"><i class="ti ti-checklist"></i> Tasks &amp; Milestones</div>
+    <div class="nav-group">Analytics</div>
+    <div class="nav-item" onclick="switchPage('reports')" id="nav-reports"><i class="ti ti-chart-bar"></i> Reports</div>
+    <div class="nav-item" onclick="switchPage('certificates')" id="nav-certificates"><i class="ti ti-certificate"></i> Certificates</div>
+    <div class="nav-group">More</div>
+    <div class="nav-item" onclick="switchPage('skills')" id="nav-skills"><i class="ti ti-brain"></i> Skills Matrix</div>
+    <div class="nav-item" onclick="switchPage('contact')" id="nav-contact"><i class="ti ti-address-book"></i> Contact Directory</div>
+    <div class="nav-group">Tracking</div>
+    <div class="nav-item" onclick="switchPage('attendance')" id="nav-attendance"><i class="ti ti-calendar-check"></i> Attendance</div>
+    <div class="nav-item" onclick="switchPage('weekly')" id="nav-weekly"><i class="ti ti-file-text"></i> Weekly Submissions</div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <h2 id="page-title">Dashboard</h2>
+      <div class="topbar-right">
+        <div class="search-bar">
+          <i class="ti ti-search" style="font-size:14px;color:var(--color-text-secondary)"></i>
+          <input type="text" placeholder="Search interns..." id="global-search" oninput="globalSearch(this.value)">
+        </div>
+        <button class="btn btn-primary" id="btn-add-intern" onclick="openAddModal()"><i class="ti ti-plus"></i> Add Intern</button>
+        <div class="user-badge" onclick="toggleUserMenu()" id="user-badge-btn">
+          <div class="user-badge-avatar" id="topbar-avatar"></div>
+          <div>
+            <div class="user-badge-name" id="topbar-name">—</div>
+            <div class="user-badge-role" id="topbar-role">—</div>
+          </div>
+          <i class="ti ti-chevron-down" style="font-size:12px;color:var(--color-text-tertiary)"></i>
+        </div>
+        <!-- User dropdown -->
+        <div id="user-menu" style="display:none;position:absolute;top:52px;right:1.5rem;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);box-shadow:0 8px 32px rgba(0,0,0,.12);z-index:50;min-width:180px;padding:6px 0">
+          <div id="user-menu-name" style="padding:10px 14px 6px;font-size:13px;font-weight:500;color:var(--color-text-primary);border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:4px"></div>
+          <div style="padding:4px 6px">
+            <div onclick="goToMyProfile()" style="padding:7px 10px;border-radius:5px;font-size:13px;cursor:pointer;color:var(--color-text-secondary);display:flex;align-items:center;gap:8px" onmouseover="this.style.background='var(--color-background-secondary)'" onmouseout="this.style.background='transparent'"><i class="ti ti-user"></i> My Profile</div>
+            <div onclick="doLogout()" style="padding:7px 10px;border-radius:5px;font-size:13px;cursor:pointer;color:#A32D2D;display:flex;align-items:center;gap:8px" onmouseover="this.style.background='#FCEBEB'" onmouseout="this.style.background='transparent'"><i class="ti ti-logout"></i> Sign Out</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<!-- Add Intern Modal -->
+<div class="modal-bg" id="add-modal">
+  <div class="modal" style="width:560px">
+    <h3><i class="ti ti-user-plus" style="color:#3B6D11"></i> Add New Intern</h3>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">First name *</label><input type="text" id="f-fname" placeholder="Arjun"></div>
+      <div class="form-group"><label class="form-label">Last name *</label><input type="text" id="f-lname" placeholder="Mehta"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Email *</label><input type="email" id="f-email" placeholder="arjun@college.edu"></div>
+      <div class="form-group"><label class="form-label">Phone</label><input type="text" id="f-phone" placeholder="+91 98765 43210"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Department</label>
+        <select id="f-dept"><option>Engineering</option><option>Design</option><option>Marketing</option><option>Finance</option><option>HR</option><option>Operations</option><option>Data Science</option><option>Cybersecurity</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Internship Type</label>
+        <select id="f-type"><option value="Major">Major Internship</option><option value="Minor">Minor Internship</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Domain</label>
+        <select id="f-domain"><option value="">— Select domain —</option><option>Web Development</option><option>Mobile Development</option><option>Machine Learning</option><option>Data Analytics</option><option>UI/UX Design</option><option>Digital Marketing</option><option>Financial Modelling</option><option>Cybersecurity</option><option>Cloud Computing</option><option>HR Operations</option><option>Business Analysis</option><option>Embedded Systems</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Domain Difficulty</label>
+        <select id="f-difficulty"><option value="Average">Average</option><option value="Medium">Medium</option><option value="Hard">Hard</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Start date *</label><input type="date" id="f-start"></div>
+      <div class="form-group"><label class="form-label">End date *</label><input type="date" id="f-end"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Mentor name</label><input type="text" id="f-mentor" placeholder="Dr. Priya Sharma"></div>
+      <div class="form-group"><label class="form-label">Mentor email</label><input type="email" id="f-mentor-email" placeholder="mentor@org.com"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">College / University</label><input type="text" id="f-college" placeholder="VNIT Nagpur"></div>
+      <div class="form-group"><label class="form-label">Project / Role</label><input type="text" id="f-role" placeholder="Full Stack Developer Intern"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Skills (comma separated)</label><input type="text" id="f-skills" placeholder="Python, React, SQL, REST APIs"></div>
+    <div class="form-group"><label class="form-label">LinkedIn Profile</label><input type="text" id="f-linkedin" placeholder="linkedin.com/in/arjunmehta"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('add-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addIntern()">Add Intern</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Intern Modal -->
+<div class="modal-bg" id="edit-modal">
+  <div class="modal" style="width:560px">
+    <h3><i class="ti ti-edit" style="color:#3B6D11"></i> Edit Intern</h3>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">First name *</label><input type="text" id="e-fname"></div>
+      <div class="form-group"><label class="form-label">Last name *</label><input type="text" id="e-lname"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Email *</label><input type="email" id="e-email"></div>
+      <div class="form-group"><label class="form-label">Phone</label><input type="text" id="e-phone"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Department</label>
+        <select id="e-dept"><option>Engineering</option><option>Design</option><option>Marketing</option><option>Finance</option><option>HR</option><option>Operations</option><option>Data Science</option><option>Cybersecurity</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Internship Type</label>
+        <select id="e-type"><option value="Major">Major Internship</option><option value="Minor">Minor Internship</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Domain</label>
+        <select id="e-domain"><option value="">— Select domain —</option><option>Web Development</option><option>Mobile Development</option><option>Machine Learning</option><option>Data Analytics</option><option>UI/UX Design</option><option>Digital Marketing</option><option>Financial Modelling</option><option>Cybersecurity</option><option>Cloud Computing</option><option>HR Operations</option><option>Business Analysis</option><option>Embedded Systems</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Domain Difficulty</label>
+        <select id="e-difficulty"><option value="Average">Average</option><option value="Medium">Medium</option><option value="Hard">Hard</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Start date *</label><input type="date" id="e-start"></div>
+      <div class="form-group"><label class="form-label">End date *</label><input type="date" id="e-end"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Mentor name</label><input type="text" id="e-mentor"></div>
+      <div class="form-group"><label class="form-label">Mentor email</label><input type="email" id="e-mentor-email"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">College / University</label><input type="text" id="e-college"></div>
+      <div class="form-group"><label class="form-label">Project / Role</label><input type="text" id="e-role"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Skills (comma separated)</label><input type="text" id="e-skills"></div>
+    <div class="form-group"><label class="form-label">LinkedIn Profile</label><input type="text" id="e-linkedin"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('edit-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Intern Modal -->
+<div class="modal-bg" id="view-modal">
+  <div class="modal" style="width:540px">
+    <h3 id="view-name">Intern Details</h3>
+    <div id="view-content"></div>
+    <div class="modal-footer">
+      <button class="btn btn-danger" onclick="confirmDelete()"><i class="ti ti-trash"></i> Delete</button>
+      <button class="btn" onclick="openEditFromView()"><i class="ti ti-edit"></i> Edit</button>
+      <button class="btn" onclick="closeModal('view-modal')">Close</button>
+      <button class="btn btn-primary" onclick="generateAIReport()"><i class="ti ti-sparkles"></i> AI Report</button>
+    </div>
+  </div>
+</div>
+
+<!-- AI Report Modal -->
+<div class="modal-bg" id="ai-modal">
+  <div class="modal" style="width:580px">
+    <h3><i class="ti ti-sparkles" style="color:#3B6D11"></i> AI-Generated Progress Report</h3>
+    <div id="ai-content"><div class="ai-loading"><div class="dot-pulse"><span></span><span></span><span></span></div> Generating report...</div></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('ai-modal')">Close</button>
+      <button class="btn" onclick="copyReport()"><i class="ti ti-copy"></i> Copy</button>
+      <button class="btn btn-primary" onclick="printAIReport()"><i class="ti ti-printer"></i> Print / Save PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- Certificate Modal -->
+<div class="modal-bg" id="cert-modal">
+  <div class="modal" style="width:660px;padding:0;overflow:hidden">
+    <div id="cert-loading" style="padding:2rem;display:flex;align-items:center;gap:10px;color:var(--color-text-secondary);font-size:13px">
+      <div class="dot-pulse"><span></span><span></span><span></span></div> Generating certificate...
+    </div>
+    <div id="cert-content" style="display:none">
+      <div id="cert-printable" style="background:#fff;font-family:Georgia,serif;padding:0"></div>
+    </div>
+    <div id="cert-footer" style="display:none;padding:1rem 1.5rem;border-top:0.5px solid var(--color-border-tertiary);display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn" onclick="closeModal('cert-modal')">Close</button>
+      <button class="btn btn-primary" onclick="printCertificate()"><i class="ti ti-printer"></i> Print / Save PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Weekly Submission Modal -->
+<div class="modal-bg" id="weekly-modal">
+  <div class="modal" style="width:560px">
+    <h3 id="weekly-modal-title"><i class="ti ti-file-plus" style="color:#3B6D11"></i> Add Weekly Submission</h3>
+    <input type="hidden" id="wm-intern-id">
+    <input type="hidden" id="wm-week-index">
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Intern *</label>
+        <select id="wm-intern-select">
+          <!-- populated by JS -->
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Week label *</label>
+        <input type="text" id="wm-week" placeholder="Week 1">
+      </div>
+    </div>
+
+    <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;margin-bottom:1rem">
+      <div style="font-size:12px;font-weight:600;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px"><i class="ti ti-checklist" style="font-size:13px"></i> Weekly Task</div>
+      <div class="form-group"><label class="form-label">Task title *</label><input type="text" id="wm-task-title" placeholder="e.g. REST endpoint design"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Task deadline *</label><input type="date" id="wm-task-deadline"></div>
+        <div class="form-group"><label class="form-label">Date submitted</label><input type="date" id="wm-task-submitted"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Note (optional)</label><input type="text" id="wm-task-note" placeholder="e.g. Submitted early, 1 day late…"></div>
+    </div>
+
+    <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;margin-bottom:1rem">
+      <div style="font-size:12px;font-weight:600;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px"><i class="ti ti-file-text" style="font-size:13px"></i> Weekly Report</div>
+      <div class="form-group"><label class="form-label">Report title *</label><input type="text" id="wm-report-title" placeholder="e.g. Week 3 Progress Report"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Report deadline *</label><input type="date" id="wm-report-deadline"></div>
+        <div class="form-group"><label class="form-label">Date submitted</label><input type="date" id="wm-report-submitted"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Note (optional)</label><input type="text" id="wm-report-note" placeholder="e.g. Not submitted, 2 days late…"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('weekly-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveWeeklySubmission()"><i class="ti ti-check"></i> Save Submission</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete -->
+<div class="confirm-bg" id="confirm-modal">
+  <div class="confirm-box">
+    <h4>Remove intern?</h4>
+    <p id="confirm-msg">This will permanently remove the intern and all their data. This cannot be undone.</p>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-danger" onclick="deleteIntern()"><i class="ti ti-trash"></i> Remove</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const avatarColors=['av-teal','av-blue','av-purple','av-coral','av-amber','av-rose','av-sky'];
+let currentPage='dashboard';
+let selectedInternId=null;
+const DEPTS=['Engineering','Design','Marketing','Finance','HR','Operations','Data Science','Cybersecurity'];
+
+let interns=[
+  {id:1,fname:'Priya',lname:'Sharma',email:'priya@iit.ac.in',phone:'+91 98101 23456',dept:'Engineering',type:'Major',domain:'Web Development',difficulty:'Hard',start:'2024-01-15',end:'2024-07-15',mentor:'Dr. Anil Kumar',mentorEmail:'anil.kumar@org.com',college:'IIT Nagpur',role:'Backend Developer Intern',progress:92,status:'On Track',linkedin:'linkedin.com/in/priyasharma',skills:['Python','Django','REST APIs','PostgreSQL','Docker'],tasks:[
+    {id:1,text:'Environment setup & onboarding',done:true},{id:2,text:'Complete Python module (Weeks 1-2)',done:true},
+    {id:3,text:'Build REST API endpoints',done:true},{id:4,text:'Write unit tests',done:true},
+    {id:5,text:'Code review & refactoring',done:false},{id:6,text:'Final project submission',done:false}
+  ]},
+  {id:2,fname:'Rahul',lname:'Verma',email:'rahul@vnit.ac.in',phone:'+91 97202 34567',dept:'Design',type:'Minor',domain:'UI/UX Design',difficulty:'Medium',start:'2024-02-01',end:'2024-08-01',mentor:'Ms. Sneha Patel',mentorEmail:'sneha.patel@org.com',college:'VNIT Nagpur',role:'UI/UX Design Intern',progress:74,status:'On Track',linkedin:'linkedin.com/in/rahulverma',skills:['Figma','Adobe XD','Prototyping','User Research','CSS'],tasks:[
+    {id:1,text:'Figma onboarding & brand guidelines',done:true},{id:2,text:'Wireframes for mobile app',done:true},
+    {id:3,text:'User research interviews',done:true},{id:4,text:'High-fidelity prototypes',done:false},
+    {id:5,text:'Usability testing',done:false},{id:6,text:'Design handoff document',done:false}
+  ]},
+  {id:3,fname:'Anjali',lname:'Desai',email:'anjali@bits.ac.in',phone:'+91 96303 45678',dept:'Marketing',type:'Minor',domain:'Digital Marketing',difficulty:'Average',start:'2024-01-20',end:'2024-04-20',mentor:'Mr. Kiran Joshi',mentorEmail:'kiran.joshi@org.com',college:'BITS Pilani',role:'Digital Marketing Intern',progress:55,status:'At Risk',linkedin:'',skills:['SEO','Google Analytics','Meta Ads','Canva','Copywriting'],tasks:[
+    {id:1,text:'Social media audit',done:true},{id:2,text:'SEO keyword research',done:true},
+    {id:3,text:'Campaign brief & strategy',done:false},{id:4,text:'Run paid ad campaign',done:false},
+    {id:5,text:'Analytics report',done:false},{id:6,text:'Presentation to team',done:false}
+  ]},
+  {id:4,fname:'Mohammed',lname:'Idrisi',email:'mohammed@nit.ac.in',phone:'+91 95404 56789',dept:'Finance',type:'Major',domain:'Financial Modelling',difficulty:'Hard',start:'2024-01-10',end:'2024-07-10',mentor:'CA Rekha Gupta',mentorEmail:'rekha.gupta@org.com',college:'NIT Raipur',role:'Financial Analyst Intern',progress:100,status:'Completed',linkedin:'linkedin.com/in/mohammedidrisi',skills:['Excel','Financial Modelling','Power BI','Python','Valuation'],tasks:[
+    {id:1,text:'Financial modeling basics',done:true},{id:2,text:'Excel dashboards',done:true},
+    {id:3,text:'Q1 variance analysis',done:true},{id:4,text:'Budget forecasting model',done:true},
+    {id:5,text:'Presentation to CFO',done:true},{id:6,text:'Final report & documentation',done:true}
+  ]},
+  {id:5,fname:'Kavya',lname:'Nair',email:'kavya@manipal.edu',phone:'+91 94505 67890',dept:'HR',type:'Minor',domain:'HR Operations',difficulty:'Average',start:'2024-03-01',end:'2024-09-01',mentor:'Ms. Divya Menon',mentorEmail:'divya.menon@org.com',college:'Manipal University',role:'HR Operations Intern',progress:38,status:'Needs Attention',linkedin:'',skills:['HRMS','Recruitment','Excel','Communication','Onboarding'],tasks:[
+    {id:1,text:'HR policies review',done:true},{id:2,text:'Onboarding checklist creation',done:true},
+    {id:3,text:'Recruitment pipeline setup',done:false},{id:4,text:'Interview coordination',done:false},
+    {id:5,text:'Employee engagement survey',done:false},{id:6,text:'Final HR report',done:false}
+  ]},
+  {id:6,fname:'Arjun',lname:'Mehta',email:'arjun@iitb.ac.in',phone:'+91 93606 78901',dept:'Data Science',type:'Major',domain:'Machine Learning',difficulty:'Hard',start:'2024-02-15',end:'2024-08-15',mentor:'Dr. Sanjay Rao',mentorEmail:'sanjay.rao@org.com',college:'IIT Bombay',role:'ML Research Intern',progress:67,status:'On Track',linkedin:'linkedin.com/in/arjunmehta',skills:['Python','TensorFlow','Scikit-learn','Pandas','SQL'],tasks:[
+    {id:1,text:'Literature review & dataset prep',done:true},{id:2,text:'EDA and feature engineering',done:true},
+    {id:3,text:'Baseline model training',done:true},{id:4,text:'Model optimization',done:false},
+    {id:5,text:'Evaluation & comparison',done:false},{id:6,text:'Research report & presentation',done:false}
+  ]},
+  {id:7,fname:'Sneha',lname:'Kulkarni',email:'sneha@symp.ac.in',phone:'+91 92707 89012',dept:'Cybersecurity',type:'Major',domain:'Cybersecurity',difficulty:'Hard',start:'2024-03-10',end:'2024-09-10',mentor:'Mr. Rohan Desai',mentorEmail:'rohan.desai@org.com',college:'Symbiosis Pune',role:'Security Analyst Intern',progress:48,status:'At Risk',linkedin:'linkedin.com/in/snehakulkarni',skills:['Nmap','Wireshark','Kali Linux','Python','OWASP'],tasks:[
+    {id:1,text:'Security tools onboarding',done:true},{id:2,text:'Vulnerability assessment basics',done:true},
+    {id:3,text:'Network scanning lab',done:false},{id:4,text:'Penetration testing exercise',done:false},
+    {id:5,text:'Threat report writing',done:false},{id:6,text:'Final security audit presentation',done:false}
+  ]},
+];
+
+// ---- Attendance & Weekly Data ----
+// attendance[internId][dateStr] = 'P'|'A'|'L'|'H'  (Present/Absent/Late/Holiday)
+const attendance = {
+  1:{'2024-01-15':'P','2024-01-16':'P','2024-01-17':'P','2024-01-18':'P','2024-01-19':'H',
+     '2024-01-22':'P','2024-01-23':'P','2024-01-24':'L','2024-01-25':'H','2024-01-26':'H',
+     '2024-01-29':'P','2024-01-30':'P','2024-01-31':'P',
+     '2024-02-01':'P','2024-02-02':'P','2024-02-05':'A','2024-02-06':'P','2024-02-07':'P','2024-02-08':'P','2024-02-09':'P',
+     '2024-02-12':'P','2024-02-13':'L','2024-02-14':'P','2024-02-15':'P','2024-02-16':'P',
+     '2024-02-19':'P','2024-02-20':'P','2024-02-21':'P','2024-02-22':'A','2024-02-23':'P'},
+  2:{'2024-02-01':'P','2024-02-02':'P','2024-02-05':'P','2024-02-06':'P','2024-02-07':'P',
+     '2024-02-08':'A','2024-02-09':'P','2024-02-12':'P','2024-02-13':'P','2024-02-14':'L',
+     '2024-02-15':'P','2024-02-16':'P','2024-02-19':'P','2024-02-20':'P','2024-02-21':'P',
+     '2024-02-22':'P','2024-02-23':'P','2024-02-26':'A','2024-02-27':'P','2024-02-28':'P',
+     '2024-02-29':'P','2024-03-01':'L','2024-03-04':'P','2024-03-05':'P','2024-03-06':'P'},
+  3:{'2024-01-20':'P','2024-01-22':'P','2024-01-23':'A','2024-01-24':'P','2024-01-25':'H','2024-01-26':'H',
+     '2024-01-29':'P','2024-01-30':'L','2024-01-31':'P',
+     '2024-02-01':'A','2024-02-02':'A','2024-02-05':'P','2024-02-06':'P','2024-02-07':'P',
+     '2024-02-08':'P','2024-02-09':'P','2024-02-12':'A','2024-02-13':'P','2024-02-14':'P',
+     '2024-02-15':'L','2024-02-16':'P','2024-02-19':'P','2024-02-20':'P','2024-02-21':'A'},
+  4:{'2024-01-10':'P','2024-01-11':'P','2024-01-12':'P','2024-01-15':'P','2024-01-16':'P',
+     '2024-01-17':'P','2024-01-18':'P','2024-01-19':'H','2024-01-22':'P','2024-01-23':'P',
+     '2024-01-24':'P','2024-01-25':'H','2024-01-26':'H','2024-01-29':'P','2024-01-30':'P',
+     '2024-01-31':'P','2024-02-01':'P','2024-02-02':'P','2024-02-05':'P','2024-02-06':'P',
+     '2024-02-07':'P','2024-02-08':'P','2024-02-09':'P','2024-02-12':'P','2024-02-13':'P'},
+  5:{'2024-03-01':'P','2024-03-04':'A','2024-03-05':'P','2024-03-06':'P','2024-03-07':'P',
+     '2024-03-08':'H','2024-03-11':'P','2024-03-12':'L','2024-03-13':'P','2024-03-14':'A',
+     '2024-03-15':'P','2024-03-18':'P','2024-03-19':'P','2024-03-20':'P','2024-03-21':'H',
+     '2024-03-22':'P','2024-03-25':'A','2024-03-26':'P','2024-03-27':'P','2024-03-28':'L'},
+  6:{'2024-02-15':'P','2024-02-16':'P','2024-02-19':'P','2024-02-20':'P','2024-02-21':'L',
+     '2024-02-22':'P','2024-02-23':'P','2024-02-26':'P','2024-02-27':'A','2024-02-28':'P',
+     '2024-02-29':'P','2024-03-01':'P','2024-03-04':'P','2024-03-05':'P','2024-03-06':'P',
+     '2024-03-07':'P','2024-03-08':'H','2024-03-11':'L','2024-03-12':'P','2024-03-13':'P',
+     '2024-03-14':'P','2024-03-15':'P','2024-03-18':'A','2024-03-19':'P','2024-03-20':'P'},
+  7:{'2024-03-10':'P','2024-03-11':'P','2024-03-12':'L','2024-03-13':'P','2024-03-14':'P',
+     '2024-03-15':'P','2024-03-18':'A','2024-03-19':'P','2024-03-20':'P','2024-03-21':'H',
+     '2024-03-22':'P','2024-03-25':'P','2024-03-26':'A','2024-03-27':'P','2024-03-28':'L',
+     '2024-04-01':'P','2024-04-02':'P','2024-04-03':'P','2024-04-04':'P','2024-04-05':'H'}
+};
+
+// hours[internId][weekLabel] = hours worked that week
+const hoursLog = {
+  1:{'Week 1':42,'Week 2':40,'Week 3':44,'Week 4':38,'Week 5':41,'Week 6':43,'Week 7':40,'Week 8':39},
+  2:{'Week 1':40,'Week 2':38,'Week 3':42,'Week 4':40,'Week 5':38,'Week 6':41,'Week 7':39,'Week 8':40},
+  3:{'Week 1':36,'Week 2':32,'Week 3':40,'Week 4':35,'Week 5':30,'Week 6':38,'Week 7':33,'Week 8':36},
+  4:{'Week 1':42,'Week 2':44,'Week 3':42,'Week 4':45,'Week 5':43,'Week 6':44,'Week 7':42,'Week 8':40},
+  5:{'Week 1':38,'Week 2':35,'Week 3':36,'Week 4':34,'Week 5':32,'Week 6':38,'Week 7':30,'Week 8':36},
+  6:{'Week 1':40,'Week 2':42,'Week 3':44,'Week 4':40,'Week 5':43,'Week 6':42,'Week 7':40,'Week 8':38},
+  7:{'Week 1':38,'Week 2':36,'Week 3':40,'Week 4':35,'Week 5':38,'Week 6':32,'Week 7':36,'Week 8':34}
+};
+
+// weeklySubmissions[internId] = array of {week, taskTitle, reportTitle, taskDeadline, reportDeadline, taskSubmitted, reportSubmitted, taskStatus, reportStatus, taskNote, reportNote}
+// status: 'On Time' | 'Late' | 'Pending' | 'Missing'
+const weeklySubmissions = {
+  1:[
+    {week:'Week 1',taskTitle:'Environment setup documentation',reportTitle:'Onboarding Report',taskDeadline:'2024-01-19',reportDeadline:'2024-01-20',taskSubmitted:'2024-01-18',reportSubmitted:'2024-01-19',taskStatus:'On Time',reportStatus:'On Time',taskNote:'Submitted with Docker guide.',reportNote:'Well written.'},
+    {week:'Week 2',taskTitle:'REST endpoint design',reportTitle:'Week 2 Progress Report',taskDeadline:'2024-01-26',reportDeadline:'2024-01-27',taskSubmitted:'2024-01-26',reportSubmitted:'2024-01-28',taskStatus:'On Time',reportStatus:'Late',taskNote:'',reportNote:'1 day late.'},
+    {week:'Week 3',taskTitle:'Unit test coverage',reportTitle:'Week 3 Progress Report',taskDeadline:'2024-02-02',reportDeadline:'2024-02-03',taskSubmitted:'2024-02-02',reportSubmitted:'2024-02-03',taskStatus:'On Time',reportStatus:'On Time',taskNote:'',reportNote:''},
+    {week:'Week 4',taskTitle:'Code review fixes',reportTitle:'Mid-term Report',taskDeadline:'2024-02-09',reportDeadline:'2024-02-10',taskSubmitted:'2024-02-09',reportSubmitted:'2024-02-10',taskStatus:'On Time',reportStatus:'On Time',taskNote:'',reportNote:''},
+    {week:'Week 5',taskTitle:'API documentation',reportTitle:'Week 5 Progress Report',taskDeadline:'2024-02-16',reportDeadline:'2024-02-17',taskSubmitted:'2024-02-19',reportSubmitted:'',taskStatus:'Late',reportStatus:'Missing',taskNote:'3 days late.',reportNote:'Not submitted.'},
+    {week:'Week 6',taskTitle:'Performance optimisation',reportTitle:'Week 6 Progress Report',taskDeadline:'2024-02-23',reportDeadline:'2024-02-24',taskSubmitted:'2024-02-23',reportSubmitted:'2024-02-24',taskStatus:'On Time',reportStatus:'On Time',taskNote:'',reportNote:''},
+    {week:'Week 7',taskTitle:'Final testing',reportTitle:'Week 7 Report',taskDeadline:'2024-03-01',reportDeadline:'2024-03-02',taskSubmitted:'',reportSubmitted:'',taskStatus:'Pending',reportStatus:'Pending',taskNote:'',reportNote:''},
+    {week:'Week 8',taskTitle:'Project submission',reportTitle:'Final Report',taskDeadline:'2024-03-08',reportDeadline:'2024-03-09',taskSubmitted:'',reportSubmitted:'',taskStatus:'Pending',reportStatus:'Pending',taskNote:'',reportNote:''},
+  ],
+  2:[
+    {week:'Week 1',taskTitle:'Brand guidelines study',reportTitle:'Onboarding Report',taskDeadline:'2024-02-08',reportDeadline:'2024-02-09',taskSubmitted:'2024-02-07',reportSubmitted:'2024-02-09',taskStatus:'On Time',reportStatus:'On Time',taskNote:'Early submission.',reportNote:''},
+    {week:'Week 2',taskTitle:'Wireframe drafts',reportTitle:'Week 2 Report',taskDeadline:'2024-02-15',reportDeadline:'2024-02-16',taskSubmitted:'2024-02-16',reportSubmitted:'2024-02-18',taskStatus:'Late',reportStatus:'Late',taskNote:'1 day late.',reportNote:'2 days late.'},
+    {week:'Week 3',taskTitle:'User research plan',reportTitle:'Week 3 Report',taskDeadline:'2024-02-22',reportDeadline:'2024-02-23',taskSubmitted:'2024-02-22',reportSubmitted:'2024-02-23',taskStatus:'On Time',reportStatus:'On Time',taskNote:'',reportNote:''},
+    {week:'Week 4',taskTitle:'Interview scripts',reportTitle:'Week 4 Report',taskDeadline:'2024-02-29',reportDeadline:'2024-03-01',taskSubmitted:'2024-02-29',reportSubmitted:'2024-03-01',taskStatus:'On Time',reportStatus:'On Time',taskNote:'',reportNote:''},
+    {week:'Week 5',taskTitle:'Hi-fi mockups v1',reportTitle:'Mid-term Report',taskDeadline:'2024-03-07',reportDeadline:'2024-03-08',taskSubmitted:'',reportSubmitted:'',taskStatus:'Pending',reportStatus:'Pending',taskNote:'',reportNote:''},
+  ],
+  3:[
+    {week:'Week 1',taskTitle:'Social media audit sheet',reportTitle:'Onboarding Report',taskDeadline:'2024-01-26',reportDeadline:'2024-01-27',taskSubmitted:'2024-01-26',reportSubmitted:'2024-01-30',taskStatus:'On Time',reportStatus:'Late',taskNote:'',reportNote:'3 days late.'},
+    {week:'Week 2',taskTitle:'SEO keyword list',reportTitle:'Week 2 Report',taskDeadline:'2024-02-02',reportDeadline:'2024-02-03',taskSubmitted:'2024-02-05',reportSubmitted:'',taskStatus:'Late',reportStatus:'Missing',taskNote:'3 days late.',reportNote:'Not submitted.'},
+    {week:'Week 3',taskTitle:'Campaign brief draft',reportTitle:'Week 3 Report',taskDeadline:'2024-02-09',reportDeadline:'2024-02-10',taskSubmitted:'2024-02-09',reportSubmitted:'2024-02-10',taskStatus:'On Time',reportStatus:'On Time',taskNote:'',reportNote:''},
+    {week:'Week 4',taskTitle:'Ad creatives',reportTitle:'Week 4 Report',taskDeadline:'2024-02-16',reportDeadline:'2024-02-17',taskSubmitted:'',reportSubmitted:'',taskStatus:'Missing',reportStatus:'Missing',taskNote:'Not submitted.',reportNote:'Not submitted.'},
+    {week:'Week 5',taskTitle:'Analytics dashboard',reportTitle:'Week 5 Report',taskDeadline:'2024-02-23',reportDeadline:'2024-02-24',taskSubmitted:'',reportSubmitted:'',taskStatus:'Pending',reportStatus:'Pending',taskNote:'',reportNote:''},
+  ],
+  4:[
+    {week:'Week 1',taskTitle:'Financial model template',reportTitle:'Onboarding Report',taskDeadline:'2024-01-19',reportDeadline:'2024-01-20',taskSubmitted:'2024-01-17',reportSubmitted:'2024-01-18',taskStatus:'On Time',reportStatus:'On Time',taskNote:'2 days early!',reportNote:'Excellent.'},
+    {week:'Week 2',taskTitle:'Excel dashboard v1',reportTitle:'Week 2 Report',taskDeadline:'2024-01-26',reportDeadline:'2024-01-27',taskSubmitted:'2024-01-25',reportSubmitted:'2024-01-26',taskStatus:'On Time',reportStatus:'On Time',taskNote:'',reportNote:''},
+    {week:'Week 3',taskTitle:'Q1 variance data',reportTitle:'Week 3 Report',taskDeadline:'2024-02-02',reportDeadline:'2024-02-03',taskSubmitted:'2024-02-02',reportSubmitted:'2024-02-03',taskStatus:'On Time',reportStatus:'On Time',taskNote:'',reportNote:''},
+    {week:'Week 4',taskTitle:'Budget forecast model',reportTitle:'Mid-term Report',taskDeadline:'2024-02-09',reportDeadline:'2024-02-10',taskSubmitted:'2024-02-09',reportSubmitted:'2024-02-10',taskStatus:'On Time',reportStatus:'On Time',taskNote:'',reportNote:'Outstanding.'},
+    {week:'Week 5',taskTitle:'CFO deck slides',reportTitle:'Week 5 Report',taskDeadline:'2024-02-16',reportDeadline:'2024-02-17',taskSubmitted:'2024-02-16',reportSubmitted:'2024-02-17',taskStatus:'On Time',reportStatus:'On Time',taskNote:'',reportNote:''},
+    {week:'Week 6',taskTitle:'Final report draft',reportTitle:'Final Report',taskDeadline:'2024-02-23',reportDeadline:'2024-02-24',taskSubmitted:'2024-02-23',reportSubmitted:'2024-02-24',taskStatus:'On Time',reportStatus:'On Time',taskNote:'',reportNote:''},
+  ],
+  5:[
+    {week:'Week 1',taskTitle:'HR policy summary',reportTitle:'Onboarding Report',taskDeadline:'2024-03-08',reportDeadline:'2024-03-09',taskSubmitted:'2024-03-08',reportSubmitted:'2024-03-11',taskStatus:'On Time',reportStatus:'Late',taskNote:'',reportNote:'2 days late.'},
+    {week:'Week 2',taskTitle:'Onboarding checklist',reportTitle:'Week 2 Report',taskDeadline:'2024-03-15',reportDeadline:'2024-03-16',taskSubmitted:'2024-03-15',reportSubmitted:'2024-03-15',taskStatus:'On Time',reportStatus:'On Time',taskNote:'',reportNote:''},
+    {week:'Week 3',taskTitle:'Recruitment pipeline doc',reportTitle:'Week 3 Report',taskDeadline:'2024-03-22',reportDeadline:'2024-03-23',taskSubmitted:'',reportSubmitted:'',taskStatus:'Missing',reportStatus:'Missing',taskNote:'Not submitted.',reportNote:'Not submitted.'},
+    {week:'Week 4',taskTitle:'Interview schedule',reportTitle:'Week 4 Report',taskDeadline:'2024-03-29',reportDeadline:'2024-03-30',taskSubmitted:'',reportSubmitted:'',taskStatus:'Pending',reportStatus:'Pending',taskNote:'',reportNote:''},
+  ],
+  6:[
+    {week:'Week 1',taskTitle:'Literature review doc',reportTitle:'Onboarding Report',taskDeadline:'2024-02-23',reportDeadline:'2024-02-24',taskSubmitted:'2024-02-22',reportSubmitted:'2024-02-24',taskStatus:'On Time',reportStatus:'On Time',taskNote:'Early.',reportNote:''},
+    {week:'Week 2',taskTitle:'Dataset EDA notebook',reportTitle:'Week 2 Report',taskDeadline:'2024-03-01',reportDeadline:'2024-03-02',taskSubmitted:'2024-03-01',reportSubmitted:'2024-03-03',taskStatus:'On Time',reportStatus:'Late',taskNote:'',reportNote:'1 day late.'},
+    {week:'Week 3',taskTitle:'Baseline model code',reportTitle:'Week 3 Report',taskDeadline:'2024-03-08',reportDeadline:'2024-03-09',taskSubmitted:'2024-03-08',reportSubmitted:'2024-03-09',taskStatus:'On Time',reportStatus:'On Time',taskNote:'',reportNote:''},
+    {week:'Week 4',taskTitle:'Model tuning experiments',reportTitle:'Mid-term Report',taskDeadline:'2024-03-15',reportDeadline:'2024-03-16',taskSubmitted:'2024-03-18',reportSubmitted:'',taskStatus:'Late',reportStatus:'Missing',taskNote:'3 days late.',reportNote:'Not submitted.'},
+    {week:'Week 5',taskTitle:'Evaluation metrics',reportTitle:'Week 5 Report',taskDeadline:'2024-03-22',reportDeadline:'2024-03-23',taskSubmitted:'',reportSubmitted:'',taskStatus:'Pending',reportStatus:'Pending',taskNote:'',reportNote:''},
+  ],
+  7:[
+    {week:'Week 1',taskTitle:'Tool setup & labs',reportTitle:'Onboarding Report',taskDeadline:'2024-03-15',reportDeadline:'2024-03-16',taskSubmitted:'2024-03-15',reportSubmitted:'2024-03-17',taskStatus:'On Time',reportStatus:'Late',taskNote:'',reportNote:'1 day late.'},
+    {week:'Week 2',taskTitle:'Vuln assessment notes',reportTitle:'Week 2 Report',taskDeadline:'2024-03-22',reportDeadline:'2024-03-23',taskSubmitted:'2024-03-25',reportSubmitted:'',taskStatus:'Late',reportStatus:'Missing',taskNote:'3 days late.',reportNote:'Not submitted.'},
+    {week:'Week 3',taskTitle:'Network scan report',reportTitle:'Week 3 Report',taskDeadline:'2024-03-29',reportDeadline:'2024-03-30',taskSubmitted:'',reportSubmitted:'',taskStatus:'Pending',reportStatus:'Pending',taskNote:'',reportNote:''},
+  ],
+};
+
+let attViewInternId=1; // currently selected intern on attendance page
+let attViewMonth='2024-01'; // currently selected month
+let weeklyViewInternId=1;
+
+// ---- Attendance Renderer ----
+function renderAttendance(){
+  const i=interns[0];
+  const intern=interns.find(x=>x.id===attViewInternId)||interns[0];
+  return buildAttendancePage(intern);
+}
+
+function buildAttendancePage(intern){
+  const att=attendance[intern.id]||{};
+  const days=Object.keys(att);
+  const P=days.filter(d=>att[d]==='P').length;
+  const A=days.filter(d=>att[d]==='A').length;
+  const L=days.filter(d=>att[d]==='L').length;
+  const H=days.filter(d=>att[d]==='H').length;
+  const total=P+A+L;
+  const pct=total?Math.round((P+L)*100/total):0;
+  const hours=hoursLog[intern.id]||{};
+  const totalHours=Object.values(hours).reduce((a,b)=>a+b,0);
+  const avgHours=Object.keys(hours).length?Math.round(totalHours/Object.keys(hours).length):0;
+
+  // Build month calendar
+  const [yr,mo]=attViewMonth.split('-').map(Number);
+  const monthName=new Date(yr,mo-1,1).toLocaleString('default',{month:'long',year:'numeric'});
+  const firstDay=new Date(yr,mo-1,1).getDay();
+  const daysInMonth=new Date(yr,mo,0).getDate();
+  const dayLabels=['Su','Mo','Tu','We','Th','Fr','Sa'];
+
+  let calCells='';
+  for(let d=0;d<firstDay;d++) calCells+=`<div class="att-cell att-empty"></div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const dateStr=`${yr}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const status=att[dateStr]||'';
+    const cls=status==='P'?'att-present':status==='A'?'att-absent':status==='L'?'att-late':status==='H'?'att-holiday':'att-empty';
+    const label=status||d;
+    calCells+=`<div class="att-cell ${cls}" title="${dateStr}: ${status==='P'?'Present':status==='A'?'Absent':status==='L'?'Late':status==='H'?'Holiday':'Not logged'}" data-date="${dateStr}" data-intern="${intern.id}" onclick="cycleAttendance(this)">${d}</div>`;
+  }
+
+  // All-intern summary
+  const summaryRows=interns.map(ii=>{
+    const a=attendance[ii.id]||{};
+    const ds=Object.keys(a);
+    const pp=ds.filter(d=>a[d]==='P').length;
+    const aa=ds.filter(d=>a[d]==='A').length;
+    const ll=ds.filter(d=>a[d]==='L').length;
+    const hh=ds.filter(d=>a[d]==='H').length;
+    const tot=pp+aa+ll;
+    const pc=tot?Math.round((pp+ll)*100/tot):0;
+    const hrs=Object.values(hoursLog[ii.id]||{}).reduce((a,b)=>a+b,0);
+    return{ii,pp,aa,ll,hh,tot,pc,hrs};
+  });
+
+  return`
+  <!-- Summary metrics -->
+  <div class="metric-grid" style="grid-template-columns:repeat(5,1fr)">
+    <div class="metric"><div class="metric-label"><i class="ti ti-users"></i> Total Interns</div><div class="metric-val">${interns.length}</div></div>
+    <div class="metric"><div class="metric-label"><i class="ti ti-circle-check" style="color:#3B6D11"></i> Avg Attendance</div><div class="metric-val green">${Math.round(summaryRows.reduce((a,r)=>a+r.pc,0)/summaryRows.length)}%</div></div>
+    <div class="metric"><div class="metric-label"><i class="ti ti-clock"></i> Total Hours Logged</div><div class="metric-val">${summaryRows.reduce((a,r)=>a+r.hrs,0)}</div><div class="metric-sub">All interns</div></div>
+    <div class="metric"><div class="metric-label"><i class="ti ti-alert-triangle" style="color:#BA7517"></i> Absences This Month</div><div class="metric-val amber">${summaryRows.reduce((a,r)=>a+r.aa,0)}</div></div>
+    <div class="metric"><div class="metric-label"><i class="ti ti-alarm" style="color:#854F0B"></i> Late Arrivals</div><div class="metric-val amber">${summaryRows.reduce((a,r)=>a+r.ll,0)}</div></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:340px 1fr;gap:1.25rem;margin-bottom:1.25rem">
+    <!-- Intern selector + calendar -->
+    <div>
+      <div class="section-card" style="margin-bottom:0">
+        <div class="section-header" style="margin-bottom:8px">
+          <span class="section-title">Select Intern</span>
+        </div>
+        <select id="att-intern-select" style="margin-bottom:12px" onchange="changeAttIntern(this.value)">
+          ${interns.map(ii=>`<option value="${ii.id}" ${ii.id===intern.id?'selected':''}>${ii.fname} ${ii.lname} (${ii.dept})</option>`).join('')}
+        </select>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <button class="btn" style="padding:4px 10px;font-size:12px" onclick="changeAttMonth(-1)"><i class="ti ti-chevron-left"></i></button>
+          <span style="font-size:13px;font-weight:500">${monthName}</span>
+          <button class="btn" style="padding:4px 10px;font-size:12px" onclick="changeAttMonth(1)"><i class="ti ti-chevron-right"></i></button>
+        </div>
+        <div class="att-legend">
+          <div class="att-legend-item"><div class="att-legend-dot" style="background:#EAF3DE;border:1px solid #C0DD97"></div> Present</div>
+          <div class="att-legend-item"><div class="att-legend-dot" style="background:#FCEBEB;border:1px solid #F09595"></div> Absent</div>
+          <div class="att-legend-item"><div class="att-legend-dot" style="background:#FAEEDA;border:1px solid #F2C97B"></div> Late</div>
+          <div class="att-legend-item"><div class="att-legend-dot" style="background:#F1EFE8;border:1px solid #dddbd4"></div> Holiday</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:4px">
+          ${dayLabels.map(l=>`<div style="text-align:center;font-size:9px;font-weight:600;color:var(--color-text-secondary);padding:2px 0">${l}</div>`).join('')}
+        </div>
+        <div class="att-grid">${calCells}</div>
+        <div style="font-size:10px;color:var(--color-text-secondary);margin-top:8px;text-align:center">Click any date to cycle: Present → Absent → Late → Holiday → Clear</div>
+      </div>
+    </div>
+
+    <!-- Intern detail stats -->
+    <div class="section-card" style="margin-bottom:0">
+      <div class="section-header">
+        <div class="intern-info">
+          <div class="avatar ${getAvatarClass(intern.id)}" style="width:38px;height:38px;font-size:14px">${getInitials(intern.fname,intern.lname)}</div>
+          <div><div style="font-size:14px;font-weight:500">${intern.fname} ${intern.lname}</div><div style="font-size:11px;color:var(--color-text-secondary)">${intern.dept} · ${intern.type} · ${intern.difficulty}</div></div>
+        </div>
+        <span class="badge ${pct>=90?'badge-green':pct>=75?'badge-blue':'badge-amber'}">${pct}% attendance</span>
+      </div>
+
+      <!-- Stats row -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px">
+        <div style="background:#EAF3DE;border-radius:var(--border-radius-md);padding:10px;text-align:center"><div style="font-size:20px;font-weight:600;color:#3B6D11">${P}</div><div style="font-size:10px;color:#3B6D11;margin-top:2px">Present</div></div>
+        <div style="background:#FCEBEB;border-radius:var(--border-radius-md);padding:10px;text-align:center"><div style="font-size:20px;font-weight:600;color:#A32D2D">${A}</div><div style="font-size:10px;color:#A32D2D;margin-top:2px">Absent</div></div>
+        <div style="background:#FAEEDA;border-radius:var(--border-radius-md);padding:10px;text-align:center"><div style="font-size:20px;font-weight:600;color:#854F0B">${L}</div><div style="font-size:10px;color:#854F0B;margin-top:2px">Late</div></div>
+        <div style="background:#F1EFE8;border-radius:var(--border-radius-md);padding:10px;text-align:center"><div style="font-size:20px;font-weight:600;color:#5F5E5A">${H}</div><div style="font-size:10px;color:#5F5E5A;margin-top:2px">Holidays</div></div>
+      </div>
+
+      <!-- Attendance bar -->
+      <div style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--color-text-secondary);margin-bottom:4px"><span>Attendance rate</span><span style="font-weight:600;color:${pct>=90?'#3B6D11':pct>=75?'#185FA5':'#854F0B'}">${pct}%</span></div>
+        <div style="height:10px;background:var(--color-background-tertiary);border-radius:5px;overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:${pct>=90?'#3B6D11':pct>=75?'#185FA5':'#BA7517'};border-radius:5px;transition:width .5s"></div>
+        </div>
+      </div>
+
+      <!-- Hours per week chart -->
+      <div style="font-size:12px;font-weight:500;margin-bottom:8px;color:var(--color-text-primary)">Hours logged per week <span style="font-weight:400;color:var(--color-text-secondary);font-size:11px">· Total: ${totalHours}h · Avg: ${avgHours}h/week</span></div>
+      <div style="display:flex;align-items:flex-end;gap:4px;height:80px">
+        ${Object.entries(hours).map(([wk,h])=>{
+          const maxH=Math.max(...Object.values(hours));
+          const barH=Math.round(h/maxH*72);
+          const barColor=h>=40?'#3B6D11':h>=35?'#185FA5':'#BA7517';
+          return`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px">
+            <div style="font-size:9px;color:var(--color-text-secondary)">${h}</div>
+            <div style="width:100%;background:${barColor};border-radius:3px 3px 0 0;height:${barH}px;min-height:4px;transition:height .4s"></div>
+            <div style="font-size:8px;color:var(--color-text-tertiary);white-space:nowrap">${wk.replace('Week ','W')}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>
+
+  <!-- All interns summary table -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="section-title">All Interns — Attendance Summary</span>
+      <button class="btn btn-primary" style="font-size:12px" onclick="printAttendanceReport()"><i class="ti ti-printer"></i> Print Report</button>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Intern</th><th>Type</th><th>Present</th><th>Absent</th><th>Late</th><th>Holidays</th><th>Attendance %</th><th>Total Hours</th><th>Avg hrs/week</th></tr></thead>
+      <tbody>
+        ${summaryRows.map(({ii,pp,aa,ll,hh,tot,pc,hrs})=>{
+          const wks=Object.keys(hoursLog[ii.id]||{}).length||1;
+          const avgH=Math.round(hrs/wks);
+          return`<tr onclick="changeAttIntern(${ii.id})" style="cursor:pointer">
+            <td><div class="intern-info"><div class="avatar ${getAvatarClass(ii.id)}" style="width:26px;height:26px;font-size:10px">${getInitials(ii.fname,ii.lname)}</div><div><div class="intern-name">${ii.fname} ${ii.lname}</div><div class="intern-dept">${ii.dept}</div></div></div></td>
+            <td><span class="badge ${getTypeBadge(ii.type)}">${ii.type}</span></td>
+            <td><span style="font-weight:600;color:#3B6D11">${pp}</span></td>
+            <td><span style="font-weight:600;color:#A32D2D">${aa}</span></td>
+            <td><span style="font-weight:600;color:#854F0B">${ll}</span></td>
+            <td><span style="color:var(--color-text-secondary)">${hh}</span></td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="progress-bar" style="min-width:70px"><div class="progress-fill ${pc>=90?'progress-green':pc>=75?'':pc>=60?'progress-amber':'progress-red'}" style="width:${pc}%;background:${pc>=90?'#3B6D11':pc>=75?'#185FA5':pc>=60?'#BA7517':'#A32D2D'}"></div></div>
+                <span style="font-size:12px;font-weight:600;color:${pc>=90?'#3B6D11':pc>=75?'#185FA5':pc>=60?'#854F0B':'#A32D2D'}">${pc}%</span>
+              </div>
+            </td>
+            <td style="font-weight:500">${hrs}h</td>
+            <td style="color:var(--color-text-secondary)">${avgH}h</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+}
+
+function attachAttendanceEvents(){
+  // already using inline onclick
+}
+
+function changeAttIntern(id){
+  attViewInternId=parseInt(id);
+  document.getElementById('content').innerHTML=buildAttendancePage(interns.find(i=>i.id===attViewInternId));
+}
+
+function changeAttMonth(dir){
+  const [yr,mo]=attViewMonth.split('-').map(Number);
+  const d=new Date(yr,mo-1+dir,1);
+  attViewMonth=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  changeAttIntern(attViewInternId);
+}
+
+function cycleAttendance(el){
+  const date=el.dataset.date;
+  const internId=parseInt(el.dataset.intern);
+  if(!attendance[internId])attendance[internId]={};
+  const cur=attendance[internId][date]||'';
+  const cycle={'':'P','P':'A','A':'L','L':'H','H':''};
+  const next=cycle[cur];
+  if(next==='') delete attendance[internId][date];
+  else attendance[internId][date]=next;
+  changeAttIntern(internId);
+  showToast(next?`${date}: marked as ${next==='P'?'Present':next==='A'?'Absent':next==='L'?'Late':'Holiday'}`:`${date}: cleared`);
+}
+
+function printAttendanceReport(){
+  const rows=interns.map(ii=>{
+    const a=attendance[ii.id]||{};
+    const ds=Object.keys(a);
+    const pp=ds.filter(d=>a[d]==='P').length;
+    const aa=ds.filter(d=>a[d]==='A').length;
+    const ll=ds.filter(d=>a[d]==='L').length;
+    const hh=ds.filter(d=>a[d]==='H').length;
+    const tot=pp+aa+ll;
+    const pc=tot?Math.round((pp+ll)*100/tot):0;
+    const hrs=Object.values(hoursLog[ii.id]||{}).reduce((a,b)=>a+b,0);
+    const wks=Object.keys(hoursLog[ii.id]||{}).length||1;
+    return{ii,pp,aa,ll,hh,tot,pc,hrs,avgH:Math.round(hrs/wks)};
+  });
+  const issueDate=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  const overallPct=Math.round(rows.reduce((a,r)=>a+r.pc,0)/rows.length);
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Attendance Report</title>
+  <style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#1a1916;padding:40px 48px}h1{font-size:22px;font-weight:600;margin-bottom:4px}p.sub{font-size:13px;color:#6b6a64;margin-bottom:24px}table{width:100%;border-collapse:collapse;font-size:12px}th{background:#f7f7f5;padding:8px 10px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:#6b6a64;border-bottom:1.5px solid #e9e8e2}td{padding:9px 10px;border-bottom:0.5px solid #e9e8e2}.green{color:#3B6D11;font-weight:600}.red{color:#A32D2D;font-weight:600}.amber{color:#854F0B;font-weight:600}.footer{margin-top:32px;padding-top:12px;border-top:1px solid #e9e8e2;font-size:11px;color:#9e9c95;display:flex;justify-content:space-between}
+  .summary-row{display:flex;gap:24px;background:#f7f7f5;border-radius:8px;padding:14px 20px;margin-bottom:24px}
+  .s-item{text-align:center}.s-val{font-size:22px;font-weight:600;color:#1a1916}.s-label{font-size:10px;color:#6b6a64;text-transform:uppercase;margin-top:2px}
+  @media print{body{padding:20px 28px}@page{margin:12mm 16mm;size:A4}button{display:none}}</style></head><body>
+  <h1>Attendance & Timesheet Report</h1>
+  <p class="sub">InternTrack Programme · Generated on ${issueDate}</p>
+  <div class="summary-row">
+    <div class="s-item"><div class="s-val">${interns.length}</div><div class="s-label">Total Interns</div></div>
+    <div class="s-item"><div class="s-val" style="color:#3B6D11">${overallPct}%</div><div class="s-label">Avg Attendance</div></div>
+    <div class="s-item"><div class="s-val">${rows.reduce((a,r)=>a+r.hrs,0)}h</div><div class="s-label">Total Hours</div></div>
+    <div class="s-item"><div class="s-val" style="color:#A32D2D">${rows.reduce((a,r)=>a+r.aa,0)}</div><div class="s-label">Total Absences</div></div>
+    <div class="s-item"><div class="s-val" style="color:#854F0B">${rows.reduce((a,r)=>a+r.ll,0)}</div><div class="s-label">Late Arrivals</div></div>
+  </div>
+  <table><thead><tr><th>#</th><th>Intern</th><th>Dept</th><th>Type</th><th>Present</th><th>Absent</th><th>Late</th><th>Holidays</th><th>Attendance %</th><th>Total Hrs</th><th>Avg/Week</th></tr></thead><tbody>
+  ${rows.map((r,idx)=>`<tr><td>${idx+1}</td><td><strong>${r.ii.fname} ${r.ii.lname}</strong></td><td>${r.ii.dept}</td><td>${r.ii.type}</td><td class="green">${r.pp}</td><td class="red">${r.aa}</td><td class="amber">${r.ll}</td><td style="color:#6b6a64">${r.hh}</td><td class="${r.pc>=90?'green':r.pc>=75?'':'amber'}">${r.pc}%</td><td><strong>${r.hrs}h</strong></td><td style="color:#6b6a64">${r.avgH}h</td></tr>`).join('')}
+  </tbody></table>
+  <div class="footer"><span>InternTrack · Attendance Report</span><span>${issueDate}</span></div>
+  <script>setTimeout(()=>window.print(),400);<\/script></body></html>`;
+  const win=window.open('','_blank','width=900,height=650');
+  win.document.write(html);win.document.close();
+}
+
+// ---- Weekly Submissions Renderer ----
+function renderWeekly(){
+  const intern=interns.find(x=>x.id===weeklyViewInternId)||interns[0];
+  return buildWeeklyPage(intern);
+}
+
+function buildWeeklyPage(intern){
+  const subs=weeklySubmissions[intern.id]||[];
+  const taskOnTime=subs.filter(s=>s.taskStatus==='On Time').length;
+  const taskLate=subs.filter(s=>s.taskStatus==='Late').length;
+  const taskMissing=subs.filter(s=>s.taskStatus==='Missing').length;
+  const taskPending=subs.filter(s=>s.taskStatus==='Pending').length;
+  const repOnTime=subs.filter(s=>s.reportStatus==='On Time').length;
+  const repLate=subs.filter(s=>s.reportStatus==='Late').length;
+  const repMissing=subs.filter(s=>s.reportStatus==='Missing').length;
+
+  // All-intern submission overview
+  const allOverview=interns.map(ii=>{
+    const ss=weeklySubmissions[ii.id]||[];
+    const tOT=ss.filter(s=>s.taskStatus==='On Time').length;
+    const tL=ss.filter(s=>s.taskStatus==='Late').length;
+    const tM=ss.filter(s=>s.taskStatus==='Missing').length;
+    const rOT=ss.filter(s=>s.reportStatus==='On Time').length;
+    const rL=ss.filter(s=>s.reportStatus==='Late').length;
+    const rM=ss.filter(s=>s.reportStatus==='Missing').length;
+    const compliance=ss.length?Math.round((tOT+rOT)/(ss.length*2)*100):0;
+    return{ii,tOT,tL,tM,rOT,rL,rM,total:ss.length,compliance};
+  });
+
+  const pillClass={
+    'On Time':'deadline-ontime','Late':'deadline-late',
+    'Pending':'deadline-pending','Missing':'deadline-missing'
+  };
+  const pillIcon={
+    'On Time':'<i class="ti ti-circle-check" style="font-size:10px"></i>',
+    'Late':'<i class="ti ti-clock-exclamation" style="font-size:10px"></i>',
+    'Pending':'<i class="ti ti-clock" style="font-size:10px"></i>',
+    'Missing':'<i class="ti ti-x" style="font-size:10px"></i>'
+  };
+
+  return`
+  <!-- Metrics row -->
+  <div class="metric-grid" style="grid-template-columns:repeat(5,1fr)">
+    <div class="metric"><div class="metric-label"><i class="ti ti-users"></i> Interns tracked</div><div class="metric-val">${interns.length}</div></div>
+    <div class="metric"><div class="metric-label"><i class="ti ti-circle-check" style="color:#3B6D11"></i> On-time tasks</div><div class="metric-val green">${allOverview.reduce((a,r)=>a+r.tOT,0)}</div></div>
+    <div class="metric"><div class="metric-label"><i class="ti ti-file-check" style="color:#185FA5"></i> On-time reports</div><div class="metric-val" style="color:#185FA5">${allOverview.reduce((a,r)=>a+r.rOT,0)}</div></div>
+    <div class="metric"><div class="metric-label"><i class="ti ti-alarm" style="color:#854F0B"></i> Late submissions</div><div class="metric-val amber">${allOverview.reduce((a,r)=>a+r.tL+r.rL,0)}</div></div>
+    <div class="metric"><div class="metric-label"><i class="ti ti-x" style="color:#A32D2D"></i> Missing</div><div class="metric-val red">${allOverview.reduce((a,r)=>a+r.tM+r.rM,0)}</div></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 320px;gap:1.25rem;margin-bottom:1.25rem">
+    <!-- Weekly detail for selected intern -->
+    <div class="section-card" style="margin-bottom:0">
+      <div class="section-header">
+        <div class="intern-info">
+          <div class="avatar ${getAvatarClass(intern.id)}" style="width:36px;height:36px;font-size:13px">${getInitials(intern.fname,intern.lname)}</div>
+          <div>
+            <div style="font-size:14px;font-weight:500">${intern.fname} ${intern.lname}</div>
+            <div style="font-size:11px;color:var(--color-text-secondary)">${intern.dept} · ${intern.type} · ${intern.domain||'N/A'}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select id="weekly-intern-select" style="font-size:12px;padding:5px 8px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary)" onchange="changeWeeklyIntern(this.value)">
+            ${interns.map(ii=>`<option value="${ii.id}" ${ii.id===intern.id?'selected':''}>${ii.fname} ${ii.lname}</option>`).join('')}
+          </select>
+          <button class="btn btn-primary" style="font-size:12px" onclick="openWeeklyModal(${intern.id})"><i class="ti ti-plus"></i> Add Week</button>
+          <button class="btn" style="font-size:12px" onclick="printWeeklyReport(${intern.id})"><i class="ti ti-printer"></i> Print</button>
+        </div>
+      </div>
+
+      <!-- Submission compliance summary for this intern -->
+      <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+        <div style="background:#EAF3DE;border-radius:var(--border-radius-md);padding:8px 14px;display:flex;gap:8px;align-items:center"><span style="font-size:18px;font-weight:600;color:#3B6D11">${taskOnTime}</span><span style="font-size:11px;color:#3B6D11">Tasks on time</span></div>
+        <div style="background:#FCEBEB;border-radius:var(--border-radius-md);padding:8px 14px;display:flex;gap:8px;align-items:center"><span style="font-size:18px;font-weight:600;color:#A32D2D">${taskLate+taskMissing}</span><span style="font-size:11px;color:#A32D2D">Tasks late/missing</span></div>
+        <div style="background:#E6F1FB;border-radius:var(--border-radius-md);padding:8px 14px;display:flex;gap:8px;align-items:center"><span style="font-size:18px;font-weight:600;color:#185FA5">${repOnTime}</span><span style="font-size:11px;color:#185FA5">Reports on time</span></div>
+        <div style="background:#FCEBEB;border-radius:var(--border-radius-md);padding:8px 14px;display:flex;gap:8px;align-items:center"><span style="font-size:18px;font-weight:600;color:#A32D2D">${repLate+repMissing}</span><span style="font-size:11px;color:#A32D2D">Reports late/missing</span></div>
+        ${taskPending>0?`<div style="background:#FAEEDA;border-radius:var(--border-radius-md);padding:8px 14px;display:flex;gap:8px;align-items:center"><span style="font-size:18px;font-weight:600;color:#854F0B">${taskPending}</span><span style="font-size:11px;color:#854F0B">Weeks pending</span></div>`:''}
+      </div>
+
+      <!-- Week-by-week table -->
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Week</th><th>Weekly Task</th><th>Task Deadline</th><th>Task Status</th><th>Weekly Report</th><th>Report Deadline</th><th>Report Status</th><th></th></tr></thead>
+        <tbody>
+          ${subs.length===0?`<tr><td colspan="8"><div class="empty"><i class="ti ti-file-off"></i>No submissions yet. Click <b>+ Add Week</b> to log one.</div></td></tr>`:''}
+          ${subs.map((s,idx)=>`<tr>
+            <td style="font-weight:500;white-space:nowrap">${s.week}</td>
+            <td>
+              <div style="font-size:12px;font-weight:500">${s.taskTitle}</div>
+              ${s.taskSubmitted?`<div style="font-size:10px;color:var(--color-text-secondary);margin-top:2px">Submitted: ${s.taskSubmitted}</div>`:''}
+              ${s.taskNote?`<div style="font-size:10px;color:#854F0B;margin-top:1px">${s.taskNote}</div>`:''}
+            </td>
+            <td style="font-size:12px;white-space:nowrap;color:var(--color-text-secondary)">${s.taskDeadline}</td>
+            <td><span class="deadline-pill ${pillClass[s.taskStatus]}">${pillIcon[s.taskStatus]} ${s.taskStatus}</span></td>
+            <td>
+              <div style="font-size:12px;font-weight:500">${s.reportTitle}</div>
+              ${s.reportSubmitted?`<div style="font-size:10px;color:var(--color-text-secondary);margin-top:2px">Submitted: ${s.reportSubmitted}</div>`:''}
+              ${s.reportNote?`<div style="font-size:10px;color:#854F0B;margin-top:1px">${s.reportNote}</div>`:''}
+            </td>
+            <td style="font-size:12px;white-space:nowrap;color:var(--color-text-secondary)">${s.reportDeadline}</td>
+            <td><span class="deadline-pill ${pillClass[s.reportStatus]}">${pillIcon[s.reportStatus]} ${s.reportStatus}</span></td>
+            <td style="white-space:nowrap">
+              <button class="btn" style="padding:3px 8px;font-size:11px" onclick="openWeeklyModal(${intern.id},${idx})" title="Edit"><i class="ti ti-edit"></i></button>
+              <button class="btn btn-danger" style="padding:3px 8px;font-size:11px;margin-left:2px" onclick="deleteWeeklySubmission(${intern.id},${idx})" title="Delete"><i class="ti ti-trash"></i></button>
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <!-- Right: all-intern compliance panel -->
+    <div class="section-card" style="margin-bottom:0">
+      <div class="section-header"><span class="section-title">Compliance Overview</span></div>
+      ${allOverview.map(r=>{
+        const cls=r.compliance>=90?'badge-green':r.compliance>=70?'badge-blue':r.compliance>=50?'badge-amber':'badge-red';
+        return`<div class="att-summary-row" style="cursor:pointer" onclick="changeWeeklyIntern(${r.ii.id})">
+          <div class="avatar ${getAvatarClass(r.ii.id)}" style="width:28px;height:28px;font-size:10px;flex-shrink:0">${getInitials(r.ii.fname,r.ii.lname)}</div>
+          <div class="att-bar-wrap">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+              <span style="font-size:12px;font-weight:500">${r.ii.fname} ${r.ii.lname}</span>
+              <span class="badge ${cls}" style="font-size:10px">${r.compliance}%</span>
+            </div>
+            <div style="height:5px;background:var(--color-background-tertiary);border-radius:3px;overflow:hidden">
+              <div style="height:100%;width:${r.compliance}%;background:${r.compliance>=90?'#3B6D11':r.compliance>=70?'#185FA5':r.compliance>=50?'#BA7517':'#A32D2D'};border-radius:3px"></div>
+            </div>
+            <div style="display:flex;gap:5px;margin-top:4px;flex-wrap:wrap">
+              <span class="att-stat-chip" style="background:#EAF3DE;color:#3B6D11">${r.tOT+r.rOT} on time</span>
+              ${r.tL+r.rL>0?`<span class="att-stat-chip" style="background:#FAEEDA;color:#854F0B">${r.tL+r.rL} late</span>`:''}
+              ${r.tM+r.rM>0?`<span class="att-stat-chip" style="background:#FCEBEB;color:#A32D2D">${r.tM+r.rM} missing</span>`:''}
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>
+
+  <!-- All-intern table -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="section-title">All Interns — Submission Summary</span>
+      <button class="btn btn-primary" style="font-size:12px" onclick="printAllWeeklyReport()"><i class="ti ti-printer"></i> Print All</button>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Intern</th><th>Type</th><th>Domain</th><th>Weeks</th><th>Tasks On Time</th><th>Tasks Late</th><th>Tasks Missing</th><th>Reports On Time</th><th>Reports Late</th><th>Reports Missing</th><th>Compliance</th></tr></thead>
+      <tbody>
+        ${allOverview.map(r=>`<tr onclick="changeWeeklyIntern(${r.ii.id})" style="cursor:pointer">
+          <td><div class="intern-info"><div class="avatar ${getAvatarClass(r.ii.id)}" style="width:24px;height:24px;font-size:10px">${getInitials(r.ii.fname,r.ii.lname)}</div>${r.ii.fname} ${r.ii.lname}</div></td>
+          <td><span class="badge ${getTypeBadge(r.ii.type)}">${r.ii.type}</span></td>
+          <td style="font-size:11px;color:var(--color-text-secondary)">${r.ii.domain||'—'}</td>
+          <td style="text-align:center">${r.total}</td>
+          <td style="text-align:center;font-weight:600;color:#3B6D11">${r.tOT}</td>
+          <td style="text-align:center;font-weight:600;color:#854F0B">${r.tL}</td>
+          <td style="text-align:center;font-weight:600;color:#A32D2D">${r.tM}</td>
+          <td style="text-align:center;font-weight:600;color:#185FA5">${r.rOT}</td>
+          <td style="text-align:center;font-weight:600;color:#854F0B">${r.rL}</td>
+          <td style="text-align:center;font-weight:600;color:#A32D2D">${r.rM}</td>
+          <td><div style="display:flex;align-items:center;gap:6px">
+            <div class="progress-bar" style="min-width:60px"><div class="progress-fill" style="width:${r.compliance}%;background:${r.compliance>=90?'#3B6D11':r.compliance>=70?'#185FA5':r.compliance>=50?'#BA7517':'#A32D2D'}"></div></div>
+            <span style="font-size:12px;font-weight:600;color:${r.compliance>=90?'#3B6D11':r.compliance>=70?'#185FA5':r.compliance>=50?'#854F0B':'#A32D2D'}">${r.compliance}%</span>
+          </div></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+}
+
+function attachWeeklyEvents(){}
+
+// ---- Weekly Submission Modal ----
+function computeStatus(deadline, submitted){
+  if(!submitted) return 'Pending';
+  if(submitted <= deadline) return 'On Time';
+  return 'Late';
+}
+
+function openWeeklyModal(internId, weekIndex){
+  // Populate intern dropdown
+  const sel = document.getElementById('wm-intern-select');
+  sel.innerHTML = interns.map(ii=>`<option value="${ii.id}" ${ii.id===internId?'selected':''}>${ii.fname} ${ii.lname}</option>`).join('');
+  sel.onchange = function(){ document.getElementById('wm-intern-id').value = this.value; };
+
+  document.getElementById('wm-intern-id').value = internId;
+
+  const isEdit = weekIndex !== undefined && weekIndex !== null;
+  document.getElementById('weekly-modal-title').innerHTML = isEdit
+    ? '<i class="ti ti-edit" style="color:#3B6D11"></i> Edit Weekly Submission'
+    : '<i class="ti ti-file-plus" style="color:#3B6D11"></i> Add Weekly Submission';
+  document.getElementById('wm-week-index').value = isEdit ? weekIndex : '';
+
+  // Pre-fill if editing
+  if(isEdit){
+    const sub = (weeklySubmissions[internId]||[])[weekIndex];
+    if(sub){
+      document.getElementById('wm-week').value = sub.week;
+      document.getElementById('wm-task-title').value = sub.taskTitle;
+      document.getElementById('wm-task-deadline').value = sub.taskDeadline;
+      document.getElementById('wm-task-submitted').value = sub.taskSubmitted||'';
+      document.getElementById('wm-task-note').value = sub.taskNote||'';
+      document.getElementById('wm-report-title').value = sub.reportTitle;
+      document.getElementById('wm-report-deadline').value = sub.reportDeadline;
+      document.getElementById('wm-report-submitted').value = sub.reportSubmitted||'';
+      document.getElementById('wm-report-note').value = sub.reportNote||'';
+    }
+  } else {
+    // Auto-suggest next week label
+    const existingCount = (weeklySubmissions[internId]||[]).length;
+    document.getElementById('wm-week').value = `Week ${existingCount+1}`;
+    document.getElementById('wm-task-title').value = '';
+    document.getElementById('wm-task-deadline').value = '';
+    document.getElementById('wm-task-submitted').value = '';
+    document.getElementById('wm-task-note').value = '';
+    document.getElementById('wm-report-title').value = `Week ${existingCount+1} Progress Report`;
+    document.getElementById('wm-report-deadline').value = '';
+    document.getElementById('wm-report-submitted').value = '';
+    document.getElementById('wm-report-note').value = '';
+  }
+  document.getElementById('weekly-modal').classList.add('open');
+}
+
+function saveWeeklySubmission(){
+  const internId = parseInt(document.getElementById('wm-intern-id').value);
+  const weekIndexRaw = document.getElementById('wm-week-index').value;
+  const isEdit = weekIndexRaw !== '';
+  const weekIndex = isEdit ? parseInt(weekIndexRaw) : null;
+
+  const week = document.getElementById('wm-week').value.trim();
+  const taskTitle = document.getElementById('wm-task-title').value.trim();
+  const taskDeadline = document.getElementById('wm-task-deadline').value;
+  const taskSubmitted = document.getElementById('wm-task-submitted').value;
+  const taskNote = document.getElementById('wm-task-note').value.trim();
+  const reportTitle = document.getElementById('wm-report-title').value.trim();
+  const reportDeadline = document.getElementById('wm-report-deadline').value;
+  const reportSubmitted = document.getElementById('wm-report-submitted').value;
+  const reportNote = document.getElementById('wm-report-note').value.trim();
+
+  if(!week || !taskTitle || !taskDeadline || !reportTitle || !reportDeadline){
+    showToast('Please fill in all required fields.');
+    return;
+  }
+
+  // Auto-compute status based on deadlines
+  let taskStatus = computeStatus(taskDeadline, taskSubmitted);
+  let reportStatus = computeStatus(reportDeadline, reportSubmitted);
+  // If no submitted date and deadline is in the past → Missing
+  const today = new Date().toISOString().split('T')[0];
+  if(!taskSubmitted && taskDeadline < today) taskStatus = 'Missing';
+  if(!reportSubmitted && reportDeadline < today) reportStatus = 'Missing';
+
+  const entry = {
+    week, taskTitle, reportTitle,
+    taskDeadline, reportDeadline,
+    taskSubmitted, reportSubmitted,
+    taskStatus, reportStatus,
+    taskNote, reportNote
+  };
+
+  if(!weeklySubmissions[internId]) weeklySubmissions[internId] = [];
+
+  if(isEdit){
+    weeklySubmissions[internId][weekIndex] = entry;
+    showToast('Submission updated.');
+  } else {
+    weeklySubmissions[internId].push(entry);
+    showToast('Weekly submission added.');
+  }
+
+  closeModal('weekly-modal');
+  weeklyViewInternId = internId;
+  document.getElementById('content').innerHTML = buildWeeklyPage(interns.find(i=>i.id===internId));
+  attachWeeklyEvents();
+}
+
+function deleteWeeklySubmission(internId, weekIndex){
+  if(!confirm('Delete this weekly submission? This cannot be undone.')) return;
+  weeklySubmissions[internId].splice(weekIndex, 1);
+  showToast('Submission deleted.');
+  document.getElementById('content').innerHTML = buildWeeklyPage(interns.find(i=>i.id===internId));
+  attachWeeklyEvents();
+}
+
+function changeWeeklyIntern(id){
+  weeklyViewInternId=parseInt(id);
+  document.getElementById('content').innerHTML=buildWeeklyPage(interns.find(i=>i.id===weeklyViewInternId));
+}
+
+function printWeeklyReport(internId){
+  const intern=interns.find(i=>i.id===internId);
+  if(!intern)return;
+  const subs=weeklySubmissions[internId]||[];
+  const issueDate=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  const statusColor={'On Time':'#3B6D11','Late':'#854F0B','Pending':'#BA7517','Missing':'#A32D2D'};
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Weekly Submission Report</title>
+  <style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#1a1916;padding:40px 48px}
+  h1{font-size:22px;font-weight:600;margin-bottom:4px}p.sub{font-size:13px;color:#6b6a64;margin-bottom:8px}
+  .intern-info{background:#f7f7f5;border-radius:8px;padding:14px 20px;margin-bottom:24px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .info-item .label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#9e9c95;margin-bottom:2px}
+  .info-item .val{font-size:13px;font-weight:500}
+  table{width:100%;border-collapse:collapse;font-size:12px}th{background:#f7f7f5;padding:8px 10px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:#6b6a64;border-bottom:1.5px solid #e9e8e2}
+  td{padding:9px 10px;border-bottom:0.5px solid #e9e8e2;vertical-align:top}
+  .pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600}
+  .footer{margin-top:32px;padding-top:12px;border-top:1px solid #e9e8e2;font-size:11px;color:#9e9c95;display:flex;justify-content:space-between}
+  @media print{body{padding:20px 28px}@page{margin:12mm 16mm;size:A4}}</style></head><body>
+  <h1>Weekly Submission Report</h1>
+  <p class="sub">InternTrack Programme · Generated on ${issueDate}</p>
+  <div class="intern-info">
+    <div class="info-item"><div class="label">Intern</div><div class="val">${intern.fname} ${intern.lname}</div></div>
+    <div class="info-item"><div class="label">Department</div><div class="val">${intern.dept}</div></div>
+    <div class="info-item"><div class="label">Type</div><div class="val">${intern.type} Internship</div></div>
+    <div class="info-item"><div class="label">Domain</div><div class="val">${intern.domain||'N/A'}</div></div>
+    <div class="info-item"><div class="label">College</div><div class="val">${intern.college||'N/A'}</div></div>
+    <div class="info-item"><div class="label">Mentor</div><div class="val">${intern.mentor||'N/A'}</div></div>
+    <div class="info-item"><div class="label">Duration</div><div class="val">${intern.start} → ${intern.end}</div></div>
+    <div class="info-item"><div class="label">Difficulty</div><div class="val">${intern.difficulty}</div></div>
+  </div>
+  <table><thead><tr><th>Week</th><th>Task</th><th>Task Deadline</th><th>Submitted</th><th>Task Status</th><th>Report</th><th>Report Deadline</th><th>Submitted</th><th>Report Status</th></tr></thead><tbody>
+  ${subs.map(s=>`<tr>
+    <td><strong>${s.week}</strong></td>
+    <td>${s.taskTitle}${s.taskNote?'<br><span style="font-size:10px;color:#854F0B">'+s.taskNote+'</span>':''}</td>
+    <td>${s.taskDeadline}</td>
+    <td>${s.taskSubmitted||'—'}</td>
+    <td><span class="pill" style="background:${s.taskStatus==='On Time'?'#EAF3DE':s.taskStatus==='Late'?'#FAEEDA':s.taskStatus==='Pending'?'#FEF3C7':'#FCEBEB'};color:${statusColor[s.taskStatus]}">${s.taskStatus}</span></td>
+    <td>${s.reportTitle}${s.reportNote?'<br><span style="font-size:10px;color:#854F0B">'+s.reportNote+'</span>':''}</td>
+    <td>${s.reportDeadline}</td>
+    <td>${s.reportSubmitted||'—'}</td>
+    <td><span class="pill" style="background:${s.reportStatus==='On Time'?'#EAF3DE':s.reportStatus==='Late'?'#FAEEDA':s.reportStatus==='Pending'?'#FEF3C7':'#FCEBEB'};color:${statusColor[s.reportStatus]}">${s.reportStatus}</span></td>
+  </tr>`).join('')}
+  </tbody></table>
+  <div class="footer"><span>InternTrack · Weekly Submission Report</span><span>${issueDate}</span></div>
+  <script>setTimeout(()=>window.print(),400);<\/script></body></html>`;
+  const win=window.open('','_blank','width=1000,height=700');
+  win.document.write(html);win.document.close();
+}
+
+function printAllWeeklyReport(){
+  const issueDate=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  const statusColor={'On Time':'#3B6D11','Late':'#854F0B','Pending':'#BA7517','Missing':'#A32D2D'};
+  const rows=interns.map(ii=>{
+    const ss=weeklySubmissions[ii.id]||[];
+    const tOT=ss.filter(s=>s.taskStatus==='On Time').length;
+    const tL=ss.filter(s=>s.taskStatus==='Late').length;
+    const tM=ss.filter(s=>s.taskStatus==='Missing').length;
+    const rOT=ss.filter(s=>s.reportStatus==='On Time').length;
+    const rL=ss.filter(s=>s.reportStatus==='Late').length;
+    const rM=ss.filter(s=>s.reportStatus==='Missing').length;
+    const compliance=ss.length?Math.round((tOT+rOT)/(ss.length*2)*100):0;
+    return{ii,tOT,tL,tM,rOT,rL,rM,total:ss.length,compliance};
+  });
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>All Weekly Submissions</title>
+  <style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#1a1916;padding:40px 48px}
+  h1{font-size:22px;font-weight:600;margin-bottom:4px}p.sub{font-size:13px;color:#6b6a64;margin-bottom:24px}
+  table{width:100%;border-collapse:collapse;font-size:12px}th{background:#f7f7f5;padding:8px 10px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:#6b6a64;border-bottom:1.5px solid #e9e8e2}
+  td{padding:9px 10px;border-bottom:0.5px solid #e9e8e2}.green{color:#3B6D11;font-weight:600}.red{color:#A32D2D;font-weight:600}.amber{color:#854F0B;font-weight:600}.blue{color:#185FA5;font-weight:600}
+  .footer{margin-top:32px;padding-top:12px;border-top:1px solid #e9e8e2;font-size:11px;color:#9e9c95;display:flex;justify-content:space-between}
+  @media print{body{padding:20px 28px}@page{margin:12mm 16mm;size:A4 landscape}}</style></head><body>
+  <h1>Weekly Submission & Deadline Compliance Report</h1>
+  <p class="sub">All Interns · InternTrack Programme · ${issueDate}</p>
+  <table><thead><tr><th>Intern</th><th>Dept</th><th>Type</th><th>Domain</th><th>Weeks</th><th>Task ✓</th><th>Task Late</th><th>Task Missing</th><th>Report ✓</th><th>Report Late</th><th>Report Missing</th><th>Compliance</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td><strong>${r.ii.fname} ${r.ii.lname}</strong></td><td>${r.ii.dept}</td><td>${r.ii.type}</td><td>${r.ii.domain||'—'}</td><td style="text-align:center">${r.total}</td><td class="green" style="text-align:center">${r.tOT}</td><td class="amber" style="text-align:center">${r.tL}</td><td class="red" style="text-align:center">${r.tM}</td><td class="blue" style="text-align:center">${r.rOT}</td><td class="amber" style="text-align:center">${r.rL}</td><td class="red" style="text-align:center">${r.rM}</td><td style="font-weight:600;color:${r.compliance>=90?'#3B6D11':r.compliance>=70?'#185FA5':r.compliance>=50?'#854F0B':'#A32D2D'}">${r.compliance}%</td></tr>`).join('')}
+  </tbody></table>
+  <div class="footer"><span>InternTrack · Submission Compliance Report</span><span>${issueDate}</span></div>
+  <script>setTimeout(()=>window.print(),400);<\/script></body></html>`;
+  const win=window.open('','_blank','width=1100,height=700');
+  win.document.write(html);win.document.close();
+}
+
+// ---- Utilities ----
+function getInitials(f,l){return(f[0]+l[0]).toUpperCase()}
+function getAvatarClass(id){return avatarColors[(id-1)%avatarColors.length]}
+function getStatusBadge(s){
+  if(s==='Completed')return'badge-green';
+  if(s==='On Track')return'badge-blue';
+  if(s==='At Risk')return'badge-amber';
+  return'badge-red';
+}
+function getProgressClass(p){if(p>=80)return'progress-green';if(p>=50)return'progress-amber';return'progress-red'}
+function getProgressTextClass(p){if(p>=80)return'green';if(p>=50)return'amber';return'red'}
+function getDaysLeft(end){return Math.round((new Date(end)-new Date())/(1000*60*60*24))}
+function getDifficultyBadge(d){
+  if(d==='Hard')return'domain-hard';
+  if(d==='Medium')return'domain-medium';
+  return'domain-average';
+}
+function getDifficultyIcon(d){
+  if(d==='Hard')return'ti-flame';
+  if(d==='Medium')return'ti-bolt';
+  return'ti-circle-check';
+}
+function getTypeBadge(t){return t==='Major'?'type-major':'type-minor'}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ---- Navigation ----
+function _coreSwitchPage(page){
+  currentPage=page;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('nav-'+page).classList.add('active');
+  const titles={dashboard:'Dashboard',interns:'Intern Directory',tasks:'Tasks & Milestones',reports:'Reports',certificates:'Certificates',skills:'Skills Matrix',contact:'Contact Directory',attendance:'Attendance & Timesheet',weekly:'Weekly Submissions'};
+  document.getElementById('page-title').textContent=titles[page]||page;
+  renderPage();
+}
+
+function renderPage(){
+  const c=document.getElementById('content');
+  if(currentPage==='dashboard')c.innerHTML=renderDashboard();
+  else if(currentPage==='interns')c.innerHTML=renderInterns();
+  else if(currentPage==='tasks')c.innerHTML=renderTasks();
+  else if(currentPage==='reports')c.innerHTML=renderReports();
+  else if(currentPage==='certificates')c.innerHTML=renderCertificates();
+  else if(currentPage==='skills')c.innerHTML=renderSkills();
+  else if(currentPage==='contact')c.innerHTML=renderContact();
+  else if(currentPage==='attendance'){c.innerHTML=renderAttendance();attachAttendanceEvents();}
+  else if(currentPage==='weekly'){c.innerHTML=renderWeekly();attachWeeklyEvents();}
+  // After render: apply intern-only restrictions
+  if(currentUser && !isAdmin()) _applyInternDOM();
+}
+
+// ---- Dashboard ----
+function renderDashboard(){
+  const total=interns.length;
+  const completed=interns.filter(i=>i.status==='Completed').length;
+  const onTrack=interns.filter(i=>i.status==='On Track').length;
+  const atRisk=interns.filter(i=>i.status==='At Risk'||i.status==='Needs Attention').length;
+  const avgProg=total?Math.round(interns.reduce((a,i)=>a+i.progress,0)/total):0;
+  const majorCount=interns.filter(i=>i.type==='Major').length;
+  const deptCounts={};
+  interns.forEach(i=>{deptCounts[i.dept]=(deptCounts[i.dept]||0)+1});
+  const maxDept=Math.max(1,...Object.values(deptCounts));
+  const hardCount=interns.filter(i=>i.difficulty==='Hard').length;
+
+  return`
+  <div class="metric-grid" style="grid-template-columns:repeat(5,1fr)">
+    <div class="metric"><div class="metric-label"><i class="ti ti-users"></i> Total interns</div><div class="metric-val">${total}</div><div class="metric-sub">${majorCount} Major · ${total-majorCount} Minor</div></div>
+    <div class="metric"><div class="metric-label"><i class="ti ti-circle-check"></i> Completed</div><div class="metric-val green">${completed}</div><div class="metric-sub">${total?Math.round(completed/total*100):0}% completion rate</div></div>
+    <div class="metric"><div class="metric-label"><i class="ti ti-trending-up"></i> Avg progress</div><div class="metric-val ${getProgressTextClass(avgProg)}">${avgProg}%</div><div class="metric-sub">Across all interns</div></div>
+    <div class="metric"><div class="metric-label"><i class="ti ti-alert-triangle"></i> Needs attention</div><div class="metric-val ${atRisk>0?'amber':''}">${atRisk}</div><div class="metric-sub">Require follow-up</div></div>
+    <div class="metric"><div class="metric-label"><i class="ti ti-flame"></i> Hard domains</div><div class="metric-val red">${hardCount}</div><div class="metric-sub">High-complexity tracks</div></div>
+  </div>
+
+  <!-- Domain difficulty summary bar -->
+  <div style="display:flex;gap:8px;margin-bottom:1.25rem;flex-wrap:wrap">
+    ${['Average','Medium','Hard'].map(d=>{
+      const cnt=interns.filter(i=>i.difficulty===d).length;
+      const icon=getDifficultyIcon(d);
+      return`<div style="background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 14px;display:flex;align-items:center;gap:8px;flex:1">
+        <span class="badge ${getDifficultyBadge(d)}"><i class="ti ${icon}"></i> ${d}</span>
+        <span style="font-size:20px;font-weight:600;color:var(--color-text-primary)">${cnt}</span>
+        <span style="font-size:11px;color:var(--color-text-secondary)">intern${cnt!==1?'s':''}</span>
+      </div>`;
+    }).join('')}
+    ${['Major','Minor'].map(t=>{
+      const cnt=interns.filter(i=>i.type===t).length;
+      return`<div style="background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 14px;display:flex;align-items:center;gap:8px;flex:1">
+        <span class="badge ${getTypeBadge(t)}">${t}</span>
+        <span style="font-size:20px;font-weight:600;color:var(--color-text-primary)">${cnt}</span>
+        <span style="font-size:11px;color:var(--color-text-secondary)">intern${cnt!==1?'s':''}</span>
+      </div>`;
+    }).join('')}
+  </div>
+
+  <div class="two-col">
+    <div class="section-card">
+      <div class="section-header"><span class="section-title">Recent activity</span></div>
+      <div class="activity-item"><div class="activity-dot" style="background:#3B6D11"></div><div><div class="activity-text"><b style="font-weight:500;color:var(--color-text-primary)">Mohammed Idrisi</b> completed the internship</div><div class="activity-time">2 days ago</div></div></div>
+      <div class="activity-item"><div class="activity-dot" style="background:#185FA5"></div><div><div class="activity-text"><b style="font-weight:500;color:var(--color-text-primary)">Priya Sharma</b> completed unit testing milestone</div><div class="activity-time">4 days ago</div></div></div>
+      <div class="activity-item"><div class="activity-dot" style="background:#BA7517"></div><div><div class="activity-text"><b style="font-weight:500;color:var(--color-text-primary)">Anjali Desai</b> marked at-risk — missed deadline</div><div class="activity-time">5 days ago</div></div></div>
+      <div class="activity-item"><div class="activity-dot" style="background:#534AB7"></div><div><div class="activity-text"><b style="font-weight:500;color:var(--color-text-primary)">Kavya Nair</b> joined the programme</div><div class="activity-time">1 week ago</div></div></div>
+      <div class="activity-item"><div class="activity-dot" style="background:#0369A1"></div><div><div class="activity-text"><b style="font-weight:500;color:var(--color-text-primary)">Arjun Mehta</b> completed baseline model training</div><div class="activity-time">1 week ago</div></div></div>
+    </div>
+    <div class="section-card">
+      <div class="section-header"><span class="section-title">Interns by department</span></div>
+      ${Object.entries(deptCounts).map(([d,c])=>`
+        <div class="chart-bar-row">
+          <div class="chart-bar-label">${d}</div>
+          <div class="chart-bar-outer"><div class="chart-bar-inner" style="width:${Math.round(c/maxDept*100)}%"></div></div>
+          <div class="chart-bar-count">${c}</div>
+        </div>`).join('')}
+    </div>
+  </div>
+  <div class="section-card">
+    <div class="section-header"><span class="section-title">All interns — progress snapshot</span><button class="btn" style="font-size:12px" onclick="switchPage('interns')">View all <i class="ti ti-arrow-right"></i></button></div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Intern</th><th>Type</th><th>Domain</th><th>Difficulty</th><th>Progress</th><th>Status</th><th>Days left</th></tr></thead>
+      <tbody>
+        ${interns.map(i=>{
+          const dl=getDaysLeft(i.end);
+          return`<tr onclick="viewIntern(${i.id})" style="cursor:pointer">
+            <td><div class="intern-info"><div class="avatar ${getAvatarClass(i.id)}">${getInitials(i.fname,i.lname)}</div><div><div class="intern-name">${i.fname} ${i.lname}</div><div class="intern-dept">${i.dept}</div></div></div></td>
+            <td><span class="badge ${getTypeBadge(i.type)}">${i.type}</span></td>
+            <td style="font-size:12px;color:var(--color-text-secondary)">${i.domain||'—'}</td>
+            <td><span class="badge ${getDifficultyBadge(i.difficulty)}"><i class="ti ${getDifficultyIcon(i.difficulty)}" style="font-size:10px"></i> ${i.difficulty}</span></td>
+            <td><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar"><div class="progress-fill ${getProgressClass(i.progress)}" style="width:${i.progress}%"></div></div><span style="font-size:12px;color:var(--color-text-secondary)">${i.progress}%</span></div></td>
+            <td><span class="badge ${getStatusBadge(i.status)}">${i.status}</span></td>
+            <td style="font-size:12px;color:${dl<0?'#A32D2D':dl<30?'#BA7517':'var(--color-text-secondary)'}">${i.status==='Completed'?'—':dl<0?'Overdue':dl+' days'}</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+}
+
+// ---- Interns ----
+function renderInterns(filter='',deptFilter='all',statusFilter='all',typeFilter='all',diffFilter='all'){
+  let list=interns.filter(i=>{
+    const q=filter.toLowerCase();
+    const nameMatch=!q||(i.fname+' '+i.lname).toLowerCase().includes(q)||i.email.toLowerCase().includes(q)||(i.college||'').toLowerCase().includes(q)||(i.role||'').toLowerCase().includes(q)||(i.domain||'').toLowerCase().includes(q);
+    const deptMatch=deptFilter==='all'||i.dept===deptFilter;
+    const statMatch=statusFilter==='all'||i.status===statusFilter;
+    const typeMatch=typeFilter==='all'||i.type===typeFilter;
+    const diffMatch=diffFilter==='all'||i.difficulty===diffFilter;
+    return nameMatch&&deptMatch&&statMatch&&typeMatch&&diffMatch;
+  });
+  return`
+  <div class="filter-row">
+    <select class="select-sm" onchange="refilterInterns()" id="dept-filter"><option value="all">All departments</option>${DEPTS.map(d=>`<option>${d}</option>`).join('')}</select>
+    <select class="select-sm" onchange="refilterInterns()" id="status-filter"><option value="all">All statuses</option><option>On Track</option><option>At Risk</option><option>Needs Attention</option><option>Completed</option></select>
+    <select class="select-sm" onchange="refilterInterns()" id="type-filter"><option value="all">All types</option><option value="Major">Major</option><option value="Minor">Minor</option></select>
+    <select class="select-sm" onchange="refilterInterns()" id="diff-filter"><option value="all">All difficulties</option><option value="Average">Average</option><option value="Medium">Medium</option><option value="Hard">Hard</option></select>
+    <span style="font-size:12px;color:var(--color-text-secondary);margin-left:auto">${list.length} intern${list.length!==1?'s':''}</span>
+  </div>
+  <div style="margin-bottom:1rem">
+    <div class="domain-legend">
+      <span style="font-size:11px;font-weight:500;color:var(--color-text-secondary)">Difficulty:</span>
+      <div class="domain-legend-item"><div class="domain-legend-dot" style="background:#185FA5"></div> Average</div>
+      <div class="domain-legend-item"><div class="domain-legend-dot" style="background:#854F0B"></div> Medium</div>
+      <div class="domain-legend-item"><div class="domain-legend-dot" style="background:#A32D2D"></div> Hard</div>
+    </div>
+  </div>
+  <div class="section-card">
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Intern</th><th>Type</th><th>Domain & Difficulty</th><th>College</th><th>Mentor</th><th>Duration</th><th>Skills</th><th>Progress</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        ${list.length===0?`<tr><td colspan="10"><div class="empty"><i class="ti ti-search"></i>No interns match your filter.</div></td></tr>`:''}
+        ${list.map(i=>`<tr>
+          <td><div class="intern-info"><div class="avatar ${getAvatarClass(i.id)}">${getInitials(i.fname,i.lname)}</div><div><div class="intern-name">${i.fname} ${i.lname}</div><div class="intern-dept">${i.email}</div></div></div></td>
+          <td><span class="badge ${getTypeBadge(i.type)}">${i.type}</span></td>
+          <td><div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:var(--color-text-primary)">${i.domain||'—'}</span><span class="badge ${getDifficultyBadge(i.difficulty)}" style="width:fit-content"><i class="ti ${getDifficultyIcon(i.difficulty)}" style="font-size:10px"></i> ${i.difficulty}</span></div></td>
+          <td style="font-size:12px">${i.college||'—'}</td>
+          <td style="font-size:12px">${i.mentor||'—'}</td>
+          <td style="font-size:12px;color:var(--color-text-secondary)">${i.start}<br>${i.end}</td>
+          <td><div class="skill-tags">${(i.skills||[]).slice(0,2).map(s=>`<span class="skill-tag">${s}</span>`).join('')}${(i.skills||[]).length>2?`<span class="skill-tag">+${i.skills.length-2}</span>`:''}</div></td>
+          <td><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar"><div class="progress-fill ${getProgressClass(i.progress)}" style="width:${i.progress}%"></div></div><span style="font-size:12px;color:var(--color-text-secondary)">${i.progress}%</span></div></td>
+          <td><span class="badge ${getStatusBadge(i.status)}">${i.status}</span></td>
+          <td><button class="btn" style="padding:4px 10px;font-size:12px" onclick="viewIntern(${i.id})"><i class="ti ti-eye"></i></button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+}
+
+function refilterInterns(){
+  const dept=document.getElementById('dept-filter')?.value||'all';
+  const status=document.getElementById('status-filter')?.value||'all';
+  const type=document.getElementById('type-filter')?.value||'all';
+  const diff=document.getElementById('diff-filter')?.value||'all';
+  const q=document.getElementById('global-search')?.value||'';
+  document.getElementById('content').innerHTML=renderInterns(q,dept,status,type,diff);
+}
+
+function globalSearch(q){
+  if(currentPage==='interns')refilterInterns();
+}
+
+// ---- Tasks ----
+function renderTasks(){
+  return`
+  <div class="two-col">
+    ${interns.map(i=>{
+      const done=i.tasks.filter(t=>t.done).length;
+      return`<div class="section-card">
+        <div class="section-header">
+          <div class="intern-info">
+            <div class="avatar ${getAvatarClass(i.id)}">${getInitials(i.fname,i.lname)}</div>
+            <div><div style="font-size:13px;font-weight:500">${i.fname} ${i.lname}</div><div style="font-size:11px;color:var(--color-text-secondary)">${i.dept} · ${done}/${i.tasks.length} done</div></div>
+          </div>
+          <div style="display:flex;gap:4px;align-items:center"><span class="badge ${getTypeBadge(i.type)}">${i.type}</span><span class="badge ${getDifficultyBadge(i.difficulty)}">${i.difficulty}</span></div>
+        </div>
+        <div class="progress-bar" style="margin-bottom:10px"><div class="progress-fill ${getProgressClass(i.progress)}" style="width:${i.progress}%"></div></div>
+        ${i.tasks.map(t=>`<div class="task-item">
+          <div class="task-check ${t.done?'done':''}" onclick="toggleTask(${i.id},${t.id})" title="${t.done?'Mark incomplete':'Mark complete'}">${t.done?'<i class="ti ti-check" style="font-size:10px;color:#fff"></i>':''}</div>
+          <span class="task-text ${t.done?'done':''}">${t.text}</span>
+          <span class="badge ${t.done?'badge-green':'badge-gray'}" style="font-size:10px">${t.done?'Done':'Pending'}</span>
+        </div>`).join('')}
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function toggleTask(internId,taskId){
+  const intern=interns.find(i=>i.id===internId);
+  if(!intern)return;
+  const task=intern.tasks.find(t=>t.id===taskId);
+  if(!task)return;
+  task.done=!task.done;
+  const done=intern.tasks.filter(t=>t.done).length;
+  intern.progress=Math.round(done/intern.tasks.length*100);
+  if(intern.progress===100)intern.status='Completed';
+  else if(intern.progress>=70)intern.status='On Track';
+  else if(intern.progress>=40)intern.status='At Risk';
+  else intern.status='Needs Attention';
+  renderPage();
+}
+
+// ---- Reports ----
+function renderReports(){
+  const byDept={};
+  interns.forEach(i=>{
+    if(!byDept[i.dept])byDept[i.dept]={total:0,avgProg:0,completed:0,list:[],major:0,minor:0};
+    byDept[i.dept].total++;
+    byDept[i.dept].avgProg+=i.progress;
+    if(i.status==='Completed')byDept[i.dept].completed++;
+    if(i.type==='Major')byDept[i.dept].major++;else byDept[i.dept].minor++;
+    byDept[i.dept].list.push(i);
+  });
+  Object.values(byDept).forEach(d=>{d.avgProg=Math.round(d.avgProg/d.total)});
+
+  const total=interns.length;
+  const avgProg=total?Math.round(interns.reduce((a,i)=>a+i.progress,0)/total):0;
+  const majors=interns.filter(i=>i.type==='Major');
+  const minors=interns.filter(i=>i.type==='Minor');
+  const majorAvg=majors.length?Math.round(majors.reduce((a,i)=>a+i.progress,0)/majors.length):0;
+  const minorAvg=minors.length?Math.round(minors.reduce((a,i)=>a+i.progress,0)/minors.length):0;
+
+  const diffStats=['Average','Medium','Hard'].map(d=>{
+    const list=interns.filter(i=>i.difficulty===d);
+    return{d,cnt:list.length,avg:list.length?Math.round(list.reduce((a,i)=>a+i.progress,0)/list.length):0};
+  });
+
+  return`
+  <!-- Summary stats row -->
+  <div style="display:flex;gap:12px;margin-bottom:1.25rem;flex-wrap:wrap">
+    <div class="metric" style="flex:1"><div class="metric-label"><i class="ti ti-users"></i> Total Interns</div><div class="metric-val">${total}</div></div>
+    <div class="metric" style="flex:1"><div class="metric-label"><i class="ti ti-trending-up"></i> Overall Avg</div><div class="metric-val ${getProgressTextClass(avgProg)}">${avgProg}%</div></div>
+    <div class="metric" style="flex:1"><div class="metric-label"><i class="ti ti-award"></i> Major Avg</div><div class="metric-val purple">${majorAvg}%</div><div class="metric-sub">${majors.length} Major interns</div></div>
+    <div class="metric" style="flex:1"><div class="metric-label"><i class="ti ti-leaf"></i> Minor Avg</div><div class="metric-val green">${minorAvg}%</div><div class="metric-sub">${minors.length} Minor interns</div></div>
+  </div>
+
+  <!-- Difficulty breakdown -->
+  <div class="section-card" style="margin-bottom:1.25rem">
+    <div class="section-header"><span class="section-title">Performance by Domain Difficulty</span></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem">
+      ${diffStats.map(({d,cnt,avg})=>`
+      <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;text-align:center">
+        <span class="badge ${getDifficultyBadge(d)}" style="font-size:12px;padding:5px 14px;margin-bottom:10px;display:inline-flex"><i class="ti ${getDifficultyIcon(d)}"></i> ${d}</span>
+        <div style="font-size:26px;font-weight:600;color:var(--color-text-primary);margin:6px 0">${avg}%</div>
+        <div style="font-size:11px;color:var(--color-text-secondary)">Avg progress · ${cnt} intern${cnt!==1?'s':''}</div>
+        <div class="progress-bar" style="margin-top:10px"><div class="progress-fill ${getProgressClass(avg)}" style="width:${avg}%"></div></div>
+      </div>`).join('')}
+    </div>
+  </div>
+
+  <div class="section-card" style="margin-bottom:1.25rem">
+    <div class="section-header"><span class="section-title">Completion overview by department</span><button class="btn btn-primary" style="font-size:12px" onclick="aiDeptReport()"><i class="ti ti-sparkles"></i> AI Summary</button></div>
+    <table>
+      <thead><tr><th>Department</th><th>Total</th><th>Major/Minor</th><th>Avg progress</th><th>Completed</th><th>Completion rate</th></tr></thead>
+      <tbody>
+        ${Object.entries(byDept).map(([d,v])=>`<tr>
+          <td><span class="badge badge-gray">${d}</span></td>
+          <td>${v.total}</td>
+          <td><span class="badge type-major">${v.major}M</span> <span class="badge type-minor">${v.minor}m</span></td>
+          <td><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar" style="min-width:100px"><div class="progress-fill ${getProgressClass(v.avgProg)}" style="width:${v.avgProg}%"></div></div>${v.avgProg}%</div></td>
+          <td>${v.completed}</td>
+          <td>${Math.round(v.completed/v.total*100)}%</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-card">
+    <div class="section-header"><span class="section-title">Individual completion status</span></div>
+    <table>
+      <thead><tr><th>Intern</th><th>Type</th><th>Domain</th><th>Difficulty</th><th>Tasks done</th><th>Progress</th><th>Status</th><th>AI Report</th></tr></thead>
+      <tbody>
+        ${interns.map(i=>`<tr>
+          <td><div class="intern-info"><div class="avatar ${getAvatarClass(i.id)}" style="width:24px;height:24px;font-size:10px">${getInitials(i.fname,i.lname)}</div>${i.fname} ${i.lname}</div></td>
+          <td><span class="badge ${getTypeBadge(i.type)}">${i.type}</span></td>
+          <td style="font-size:12px">${i.domain||'—'}</td>
+          <td><span class="badge ${getDifficultyBadge(i.difficulty)}"><i class="ti ${getDifficultyIcon(i.difficulty)}" style="font-size:10px"></i> ${i.difficulty}</span></td>
+          <td>${i.tasks.filter(t=>t.done).length}/${i.tasks.length}</td>
+          <td>${i.progress}%</td>
+          <td><span class="badge ${getStatusBadge(i.status)}">${i.status}</span></td>
+          <td><button class="btn" style="padding:3px 8px;font-size:11px" onclick="selectedInternId=${i.id};generateAIReport()"><i class="ti ti-sparkles"></i> Generate</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+// ---- Skills Matrix ----
+function renderSkills(){
+  // Collect all unique skills
+  const allSkills={};
+  interns.forEach(i=>{
+    (i.skills||[]).forEach(s=>{
+      if(!allSkills[s])allSkills[s]={count:0,interns:[],depts:new Set()};
+      allSkills[s].count++;
+      allSkills[s].interns.push(i.fname);
+      allSkills[s].depts.add(i.dept);
+    });
+  });
+  const sortedSkills=Object.entries(allSkills).sort((a,b)=>b[1].count-a[1].count);
+
+  return`
+  <div class="metric-grid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="metric"><div class="metric-label"><i class="ti ti-brain"></i> Unique skills</div><div class="metric-val">${Object.keys(allSkills).length}</div></div>
+    <div class="metric"><div class="metric-label"><i class="ti ti-flame"></i> Most common</div><div class="metric-val" style="font-size:16px">${sortedSkills[0]?sortedSkills[0][0]:'—'}</div><div class="metric-sub">${sortedSkills[0]?sortedSkills[0][1].count+' interns':''}</div></div>
+    <div class="metric"><div class="metric-label"><i class="ti ti-users"></i> Avg skills/intern</div><div class="metric-val">${interns.length?Math.round(interns.reduce((a,i)=>a+(i.skills||[]).length,0)/interns.length):0}</div></div>
+    <div class="metric"><div class="metric-label"><i class="ti ti-chart-dots"></i> Skill coverage</div><div class="metric-val green">${interns.filter(i=>i.skills&&i.skills.length>0).length}</div><div class="metric-sub">interns profiled</div></div>
+  </div>
+
+  <div class="two-col">
+    <div class="section-card">
+      <div class="section-header"><span class="section-title">Skills frequency</span></div>
+      ${sortedSkills.map(([skill,data])=>`
+        <div class="chart-bar-row">
+          <div class="chart-bar-label" style="width:110px">${skill}</div>
+          <div class="chart-bar-outer"><div class="chart-bar-inner" style="width:${Math.round(data.count/interns.length*100)}%"></div></div>
+          <div class="chart-bar-count">${data.count}</div>
+        </div>`).join('')}
+    </div>
+    <div class="section-card">
+      <div class="section-header"><span class="section-title">Skills by intern</span></div>
+      ${interns.map(i=>`
+        <div style="padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary)">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+            <div class="avatar ${getAvatarClass(i.id)}" style="width:24px;height:24px;font-size:10px">${getInitials(i.fname,i.lname)}</div>
+            <span style="font-size:13px;font-weight:500">${i.fname} ${i.lname}</span>
+            <span class="badge ${getDifficultyBadge(i.difficulty)}" style="margin-left:auto"><i class="ti ${getDifficultyIcon(i.difficulty)}" style="font-size:10px"></i> ${i.difficulty}</span>
+          </div>
+          <div class="skill-tags">${(i.skills||[]).map(s=>`<span class="skill-tag">${s}</span>`).join('')}</div>
+        </div>`).join('')}
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-header"><span class="section-title">Skills coverage matrix</span></div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Skill</th>
+            ${interns.map(i=>`<th style="text-align:center">${getInitials(i.fname,i.lname)}</th>`).join('')}
+            <th>Count</th><th>Departments</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${sortedSkills.map(([skill,data])=>`<tr>
+            <td><span class="skill-tag">${skill}</span></td>
+            ${interns.map(i=>`<td style="text-align:center">${(i.skills||[]).includes(skill)?'<i class="ti ti-check" style="color:#3B6D11;font-size:14px"></i>':'<span style="color:var(--color-border-secondary);font-size:12px">·</span>'}</td>`).join('')}
+            <td><span class="badge badge-blue">${data.count}</span></td>
+            <td style="font-size:11px;color:var(--color-text-secondary)">${[...data.depts].join(', ')}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ---- Contact Directory ----
+function renderContact(){
+  return`
+  <div class="metric-grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="metric"><div class="metric-label"><i class="ti ti-address-book"></i> Total contacts</div><div class="metric-val">${interns.length + interns.filter((i,idx,arr)=>arr.findIndex(x=>x.mentorEmail===i.mentorEmail)===idx&&i.mentorEmail).length}</div><div class="metric-sub">Interns + Mentors</div></div>
+    <div class="metric"><div class="metric-label"><i class="ti ti-users"></i> Interns</div><div class="metric-val">${interns.length}</div></div>
+    <div class="metric"><div class="metric-label"><i class="ti ti-user-star"></i> Mentors</div><div class="metric-val">${[...new Set(interns.filter(i=>i.mentor).map(i=>i.mentor))].length}</div></div>
+  </div>
+
+  <div class="tab-bar" id="contact-tabs">
+    <button class="tab-btn active" onclick="setContactTab('interns',this)">Interns</button>
+    <button class="tab-btn" onclick="setContactTab('mentors',this)">Mentors</button>
+  </div>
+
+  <div id="contact-interns">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px">
+      ${interns.map(i=>`
+        <div class="contact-card" onclick="viewIntern(${i.id})" style="cursor:pointer">
+          <div class="avatar ${getAvatarClass(i.id)}" style="width:44px;height:44px;font-size:16px;flex-shrink:0">${getInitials(i.fname,i.lname)}</div>
+          <div class="contact-info">
+            <div class="contact-name">${i.fname} ${i.lname}</div>
+            <div class="contact-role">${i.role||i.dept}</div>
+            <div style="display:flex;gap:4px;margin-top:5px;flex-wrap:wrap">
+              <span class="badge ${getTypeBadge(i.type)}">${i.type}</span>
+              <span class="badge ${getDifficultyBadge(i.difficulty)}">${i.difficulty}</span>
+              <span class="badge ${getStatusBadge(i.status)}">${i.status}</span>
+            </div>
+            <div class="contact-details">
+              <div class="contact-detail-row"><i class="ti ti-mail" style="font-size:13px"></i><a href="mailto:${i.email}">${i.email}</a></div>
+              ${i.phone?`<div class="contact-detail-row"><i class="ti ti-phone" style="font-size:13px"></i><a href="tel:${i.phone}">${i.phone}</a></div>`:''}
+              ${i.college?`<div class="contact-detail-row"><i class="ti ti-school" style="font-size:13px"></i>${i.college}</div>`:''}
+              ${i.linkedin?`<div class="contact-detail-row"><i class="ti ti-brand-linkedin" style="font-size:13px"></i><a href="https://${i.linkedin}" target="_blank">${i.linkedin}</a></div>`:''}
+              ${i.domain?`<div class="contact-detail-row"><i class="ti ti-tag" style="font-size:13px"></i>${i.domain}</div>`:''}
+            </div>
+          </div>
+        </div>`).join('')}
+    </div>
+  </div>
+
+  <div id="contact-mentors" style="display:none">
+    ${(()=>{
+      const mentorMap={};
+      interns.forEach(i=>{
+        if(i.mentor){
+          if(!mentorMap[i.mentor])mentorMap[i.mentor]={name:i.mentor,email:i.mentorEmail||'',interns:[],depts:new Set()};
+          mentorMap[i.mentor].interns.push(i);
+          mentorMap[i.mentor].depts.add(i.dept);
+        }
+      });
+      return`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px">
+        ${Object.values(mentorMap).map((m,idx)=>`
+          <div class="contact-card">
+            <div class="avatar av-teal" style="width:44px;height:44px;font-size:15px;flex-shrink:0">${m.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()}</div>
+            <div class="contact-info">
+              <div class="contact-name">${m.name}</div>
+              <div class="contact-role">Mentor · ${[...m.depts].join(', ')}</div>
+              <div class="contact-details">
+                ${m.email?`<div class="contact-detail-row"><i class="ti ti-mail" style="font-size:13px"></i><a href="mailto:${m.email}">${m.email}</a></div>`:''}
+                <div class="contact-detail-row"><i class="ti ti-users" style="font-size:13px"></i>Mentoring: ${m.interns.map(i=>i.fname+' '+i.lname).join(', ')}</div>
+                <div class="contact-detail-row"><i class="ti ti-chart-bar" style="font-size:13px"></i>Avg progress: ${Math.round(m.interns.reduce((a,i)=>a+i.progress,0)/m.interns.length)}%</div>
+              </div>
+            </div>
+          </div>`).join('')}
+      </div>`;
+    })()}
+  </div>`;
+}
+
+function setContactTab(tab,btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('contact-interns').style.display=tab==='interns'?'block':'none';
+  document.getElementById('contact-mentors').style.display=tab==='mentors'?'block':'none';
+}
+
+// ---- Certificates ----
+function renderCertificates(){
+  const eligible=interns.filter(i=>i.progress>=80);
+  const notYet=interns.filter(i=>i.progress<80);
+  return`
+  <div class="metric-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:1.5rem">
+    <div class="metric"><div class="metric-label"><i class="ti ti-certificate"></i> Eligible</div><div class="metric-val green">${eligible.length}</div><div class="metric-sub">Progress ≥ 80%</div></div>
+    <div class="metric"><div class="metric-label"><i class="ti ti-clock"></i> In progress</div><div class="metric-val amber">${notYet.length}</div><div class="metric-sub">Not yet eligible</div></div>
+    <div class="metric"><div class="metric-label"><i class="ti ti-circle-check"></i> Issued</div><div class="metric-val green">${interns.filter(i=>i.status==='Completed').length}</div><div class="metric-sub">Completion certificates</div></div>
+  </div>
+  ${eligible.length===0?`<div class="section-card"><div class="empty"><i class="ti ti-certificate"></i>No interns are eligible yet. Interns need 80%+ progress to qualify.</div></div>`:`
+  <div class="section-card">
+    <div class="section-header"><span class="section-title">Certificate-eligible interns</span></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">
+      ${eligible.map(i=>`
+        <div class="cert-card ${i.status==='Completed'?'issued':''}">
+          <div class="avatar ${getAvatarClass(i.id)}" style="margin:0 auto 10px;width:42px;height:42px;font-size:15px">${getInitials(i.fname,i.lname)}</div>
+          <div style="font-size:13px;font-weight:500">${i.fname} ${i.lname}</div>
+          <div style="font-size:11px;color:var(--color-text-secondary);margin:3px 0 6px">${i.role||i.dept}</div>
+          <div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-bottom:8px">
+            <span class="badge ${getTypeBadge(i.type)}">${i.type}</span>
+            <span class="badge ${getDifficultyBadge(i.difficulty)}">${i.difficulty}</span>
+          </div>
+          <span class="badge ${i.status==='Completed'?'badge-green':'badge-blue'}">${i.status==='Completed'?'<i class="ti ti-certificate" style="font-size:10px"></i> Certificate issued':'Eligible'}</span>
+          <div style="margin-top:8px;font-size:12px;color:var(--color-text-secondary)">${i.progress}% complete</div>
+          <button class="btn btn-primary" style="width:100%;margin-top:10px;font-size:12px;justify-content:center" onclick="generateCertificate(${i.id})"><i class="ti ti-certificate"></i> Generate Certificate</button>
+        </div>`).join('')}
+    </div>
+  </div>`}
+  ${notYet.length>0?`<div class="section-card" style="margin-top:1.25rem">
+    <div class="section-header"><span class="section-title">Not yet eligible</span></div>
+    <table>
+      <thead><tr><th>Intern</th><th>Type</th><th>Difficulty</th><th>Progress</th><th>Still needed</th><th>Status</th></tr></thead>
+      <tbody>${notYet.map(i=>`<tr>
+        <td><div class="intern-info"><div class="avatar ${getAvatarClass(i.id)}" style="width:24px;height:24px;font-size:10px">${getInitials(i.fname,i.lname)}</div>${i.fname} ${i.lname}</div></td>
+        <td><span class="badge ${getTypeBadge(i.type)}">${i.type}</span></td>
+        <td><span class="badge ${getDifficultyBadge(i.difficulty)}">${i.difficulty}</span></td>
+        <td><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar" style="min-width:80px"><div class="progress-fill ${getProgressClass(i.progress)}" style="width:${i.progress}%"></div></div>${i.progress}%</div></td>
+        <td style="color:#BA7517;font-size:12px">${80-i.progress}% more needed</td>
+        <td><span class="badge ${getStatusBadge(i.status)}">${i.status}</span></td>
+      </tr>`).join('')}</tbody>
+    </table>
+  </div>`:''}`;
+}
+
+// ---- View Intern ----
+function viewIntern(id){
+  selectedInternId=id;
+  const i=interns.find(x=>x.id===id);
+  if(!i)return;
+  document.getElementById('view-name').innerHTML=`<div class="intern-info" style="gap:12px"><div class="avatar ${getAvatarClass(i.id)}" style="width:36px;height:36px;font-size:13px">${getInitials(i.fname,i.lname)}</div><div><div>${i.fname} ${i.lname}</div><div style="font-size:12px;color:var(--color-text-secondary);font-weight:400;margin-top:2px">${i.role||i.dept}</div></div></div>`;
+  const done=i.tasks.filter(t=>t.done).length;
+  document.getElementById('view-content').innerHTML=`
+    <div class="detail-panel" style="margin-bottom:1rem">
+      <div class="detail-row"><span class="detail-key">Department</span><span class="detail-val">${i.dept}</span></div>
+      <div class="detail-row"><span class="detail-key">Internship Type</span><span class="detail-val"><span class="badge ${getTypeBadge(i.type)}">${i.type}</span></span></div>
+      <div class="detail-row"><span class="detail-key">Domain</span><span class="detail-val">${i.domain||'—'}</span></div>
+      <div class="detail-row"><span class="detail-key">Difficulty</span><span class="detail-val"><span class="badge ${getDifficultyBadge(i.difficulty)}"><i class="ti ${getDifficultyIcon(i.difficulty)}" style="font-size:10px"></i> ${i.difficulty}</span></span></div>
+      <div class="detail-row"><span class="detail-key">Email</span><span class="detail-val"><a href="mailto:${i.email}" style="color:#185FA5">${i.email}</a></span></div>
+      ${i.phone?`<div class="detail-row"><span class="detail-key">Phone</span><span class="detail-val">${i.phone}</span></div>`:''}
+      <div class="detail-row"><span class="detail-key">College</span><span class="detail-val">${i.college||'—'}</span></div>
+      <div class="detail-row"><span class="detail-key">Mentor</span><span class="detail-val">${i.mentor||'—'}</span></div>
+      ${i.mentorEmail?`<div class="detail-row"><span class="detail-key">Mentor email</span><span class="detail-val"><a href="mailto:${i.mentorEmail}" style="color:#185FA5;font-size:12px">${i.mentorEmail}</a></span></div>`:''}
+      <div class="detail-row"><span class="detail-key">Duration</span><span class="detail-val">${i.start} → ${i.end}</span></div>
+      <div class="detail-row"><span class="detail-key">Progress</span><span class="detail-val">${i.progress}%</span></div>
+      <div class="detail-row"><span class="detail-key">Tasks completed</span><span class="detail-val">${done}/${i.tasks.length}</span></div>
+      <div class="detail-row"><span class="detail-key">Status</span><span class="detail-val"><span class="badge ${getStatusBadge(i.status)}">${i.status}</span></span></div>
+      ${i.linkedin?`<div class="detail-row"><span class="detail-key">LinkedIn</span><span class="detail-val"><a href="https://${i.linkedin}" target="_blank" style="color:#185FA5;font-size:12px">${i.linkedin}</a></span></div>`:''}
+    </div>
+    ${(i.skills&&i.skills.length)?`<div style="margin-bottom:1rem"><div style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em">Skills</div><div class="skill-tags">${i.skills.map(s=>`<span class="skill-tag">${s}</span>`).join('')}</div></div>`:''}
+    <div style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:.03em">Milestones</div>
+    ${i.tasks.map(t=>`<div class="task-item"><div class="task-check ${t.done?'done':''}">${t.done?'<i class="ti ti-check" style="font-size:10px;color:#fff"></i>':''}</div><span class="task-text ${t.done?'done':''}">${t.text}</span><span class="badge ${t.done?'badge-green':'badge-gray'}" style="font-size:10px">${t.done?'Done':'Pending'}</span></div>`).join('')}
+  `;
+  document.getElementById('view-modal').classList.add('open');
+}
+
+// ---- Add Intern ----
+function _coreOpenAddModal(){
+  document.getElementById('add-modal').classList.add('open');
+  const today=new Date().toISOString().split('T')[0];
+  document.getElementById('f-start').value=today;
+  document.getElementById('f-fname').focus();
+}
+
+function addIntern(){
+  const fname=document.getElementById('f-fname').value.trim();
+  const lname=document.getElementById('f-lname').value.trim();
+  const email=document.getElementById('f-email').value.trim();
+  const dept=document.getElementById('f-dept').value;
+  const start=document.getElementById('f-start').value;
+  const end=document.getElementById('f-end').value;
+  const mentor=document.getElementById('f-mentor').value.trim();
+  const mentorEmail=document.getElementById('f-mentor-email').value.trim();
+  const college=document.getElementById('f-college').value.trim();
+  const role=document.getElementById('f-role').value.trim();
+  const type=document.getElementById('f-type').value;
+  const domain=document.getElementById('f-domain').value;
+  const difficulty=document.getElementById('f-difficulty').value;
+  const phone=document.getElementById('f-phone').value.trim();
+  const linkedin=document.getElementById('f-linkedin').value.trim();
+  const skillsRaw=document.getElementById('f-skills').value.trim();
+  const skills=skillsRaw?skillsRaw.split(',').map(s=>s.trim()).filter(Boolean):[];
+  if(!fname||!lname||!email||!start||!end){showToast('Please fill in all required fields.');return;}
+  const newId=interns.length?Math.max(...interns.map(i=>i.id))+1:1;
+  interns.push({
+    id:newId,fname,lname,email,phone,dept,type,domain,difficulty,start,end,mentor,mentorEmail,college,role,linkedin,skills,
+    progress:0,status:'Needs Attention',
+    tasks:[
+      {id:1,text:'Onboarding & orientation',done:false},
+      {id:2,text:'Initial project scoping',done:false},
+      {id:3,text:'First milestone delivery',done:false},
+      {id:4,text:'Mid-term review',done:false},
+      {id:5,text:'Second milestone delivery',done:false},
+      {id:6,text:'Final presentation & report',done:false},
+    ]
+  });
+  ['f-fname','f-lname','f-email','f-phone','f-mentor','f-mentor-email','f-college','f-role','f-linkedin','f-skills'].forEach(id=>document.getElementById(id).value='');
+  closeModal('add-modal');
+  showToast(`${fname} ${lname} added to the programme.`);
+  renderPage();
+}
+
+// ---- Edit Intern ----
+function _realOpenEditFromView(){
+  const i=interns.find(x=>x.id===selectedInternId);
+  if(!i)return;
+  closeModal('view-modal');
+  document.getElementById('e-fname').value=i.fname;
+  document.getElementById('e-lname').value=i.lname;
+  document.getElementById('e-email').value=i.email;
+  document.getElementById('e-phone').value=i.phone||'';
+  document.getElementById('e-dept').value=i.dept;
+  document.getElementById('e-type').value=i.type||'Major';
+  document.getElementById('e-domain').value=i.domain||'';
+  document.getElementById('e-difficulty').value=i.difficulty||'Average';
+  document.getElementById('e-start').value=i.start;
+  document.getElementById('e-end').value=i.end;
+  document.getElementById('e-mentor').value=i.mentor||'';
+  document.getElementById('e-mentor-email').value=i.mentorEmail||'';
+  document.getElementById('e-college').value=i.college||'';
+  document.getElementById('e-role').value=i.role||'';
+  document.getElementById('e-skills').value=(i.skills||[]).join(', ');
+  document.getElementById('e-linkedin').value=i.linkedin||'';
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function saveEdit(){
+  const i=interns.find(x=>x.id===selectedInternId);
+  if(!i)return;
+  const fname=document.getElementById('e-fname').value.trim();
+  const lname=document.getElementById('e-lname').value.trim();
+  const email=document.getElementById('e-email').value.trim();
+  const start=document.getElementById('e-start').value;
+  const end=document.getElementById('e-end').value;
+  if(!fname||!lname||!email||!start||!end){showToast('Please fill in all required fields.');return;}
+  i.fname=fname;i.lname=lname;i.email=email;
+  i.phone=document.getElementById('e-phone').value.trim();
+  i.dept=document.getElementById('e-dept').value;
+  i.type=document.getElementById('e-type').value;
+  i.domain=document.getElementById('e-domain').value;
+  i.difficulty=document.getElementById('e-difficulty').value;
+  i.start=start;i.end=end;
+  i.mentor=document.getElementById('e-mentor').value.trim();
+  i.mentorEmail=document.getElementById('e-mentor-email').value.trim();
+  i.college=document.getElementById('e-college').value.trim();
+  i.role=document.getElementById('e-role').value.trim();
+  const skillsRaw=document.getElementById('e-skills').value.trim();
+  i.skills=skillsRaw?skillsRaw.split(',').map(s=>s.trim()).filter(Boolean):[];
+  i.linkedin=document.getElementById('e-linkedin').value.trim();
+  closeModal('edit-modal');
+  showToast('Changes saved.');
+  renderPage();
+}
+
+// ---- Delete Intern ----
+function _coreConfirmDelete(){
+  const i=interns.find(x=>x.id===selectedInternId);
+  if(!i)return;
+  document.getElementById('confirm-msg').textContent=`This will permanently remove ${i.fname} ${i.lname} and all their data. This cannot be undone.`;
+  document.getElementById('confirm-modal').classList.add('open');
+}
+function closeConfirm(){document.getElementById('confirm-modal').classList.remove('open')}
+function deleteIntern(){
+  const i=interns.find(x=>x.id===selectedInternId);
+  const name=i?`${i.fname} ${i.lname}`:'Intern';
+  interns=interns.filter(x=>x.id!==selectedInternId);
+  selectedInternId=null;
+  closeConfirm();
+  closeModal('view-modal');
+  showToast(`${name} removed.`);
+  renderPage();
+}
+
+// ---- Modal ----
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('.modal-bg').forEach(bg=>{
+  bg.addEventListener('click',e=>{if(e.target===bg)bg.classList.remove('open')});
+});
+
+// ---- AI Reports ----
+let aiReportText='';
+let aiReportInternId=null; // tracks which intern the current AI report is for
+let aiReportIsDept=false;  // true when it's the dept summary report
+
+async function generateAIReport(){
+  closeModal('view-modal');
+  const i=interns.find(x=>x.id===selectedInternId);
+  if(!i)return;
+  aiReportInternId=i.id;
+  aiReportIsDept=false;
+  const done=i.tasks.filter(t=>t.done).map(t=>t.text);
+  const pending=i.tasks.filter(t=>!t.done).map(t=>t.text);
+  document.getElementById('ai-content').innerHTML=`<div class="ai-loading"><div class="dot-pulse"><span></span><span></span><span></span></div> Generating AI report for ${i.fname}...</div>`;
+  document.getElementById('ai-modal').classList.add('open');
+
+  try{
+    const prompt=`You are an internship coordinator writing a professional progress report. Write a concise but detailed report (200-250 words) for the following intern:
+
+Name: ${i.fname} ${i.lname}
+Department: ${i.dept}
+Internship Type: ${i.type} Internship
+Domain: ${i.domain||'N/A'}
+Domain Difficulty: ${i.difficulty}
+Role: ${i.role||'Intern'}
+College: ${i.college||'N/A'}
+Mentor: ${i.mentor||'N/A'}
+Duration: ${i.start} to ${i.end}
+Progress: ${i.progress}%
+Status: ${i.status}
+Skills: ${(i.skills||[]).join(', ')||'Not specified'}
+Completed tasks: ${done.join(', ')||'None yet'}
+Pending tasks: ${pending.join(', ')||'None'}
+
+Write the report with: 1) Performance summary, 2) Key achievements, 3) Skills demonstrated, 4) Areas needing attention, 5) Recommendation. Keep it professional and specific. End with a recommendation (Recommend for Certificate / Needs more time / At Risk). Consider that this is a ${i.type} internship in a ${i.difficulty} difficulty domain.`;
+
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-dangerous-direct-browser-access':'true','anthropic-version':'2023-06-01'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    const data=await resp.json();
+    aiReportText=data.content.map(b=>b.text||'').join('');
+    document.getElementById('ai-content').innerHTML=`<div style="background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:1rem;white-space:pre-wrap;font-size:13px;line-height:1.75;color:var(--color-text-primary)">${aiReportText}</div>`;
+  }catch(e){
+    document.getElementById('ai-content').innerHTML=`<div style="background:#FCEBEB;border:0.5px solid #F09595;border-radius:var(--border-radius-md);padding:1rem;color:#A32D2D;font-size:13px">Could not generate report. Please try again.</div>`;
+  }
+}
+
+async function aiDeptReport(){
+  const stats=DEPTS.map(d=>{
+    const list=interns.filter(i=>i.dept===d);
+    if(!list.length)return null;
+    return{dept:d,total:list.length,avg:Math.round(list.reduce((a,i)=>a+i.progress,0)/list.length),completed:list.filter(i=>i.status==='Completed').length,major:list.filter(i=>i.type==='Major').length,minor:list.filter(i=>i.type==='Minor').length};
+  }).filter(Boolean);
+
+  selectedInternId=null;
+  aiReportInternId=null;
+  aiReportIsDept=true;
+  document.getElementById('ai-content').innerHTML=`<div class="ai-loading"><div class="dot-pulse"><span></span><span></span><span></span></div> Generating department summary...</div>`;
+  document.getElementById('ai-modal').classList.add('open');
+
+  try{
+    const prompt=`You are an internship programme manager. Write a concise departmental summary report (200-240 words) based on this data:
+${stats.map(s=>`${s.dept}: ${s.total} interns (${s.major} Major, ${s.minor} Minor), avg ${s.avg}% progress, ${s.completed} completed`).join('\n')}
+Total interns: ${interns.length}
+Overall avg progress: ${interns.length?Math.round(interns.reduce((a,i)=>a+i.progress,0)/interns.length):0}%
+Major interns: ${interns.filter(i=>i.type==='Major').length}, Minor interns: ${interns.filter(i=>i.type==='Minor').length}
+Provide: 1) Overall programme health, 2) Top performing departments, 3) Departments needing support, 4) Major vs Minor internship performance comparison, 5) Recommendations. Keep it professional.`;
+
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-dangerous-direct-browser-access':'true','anthropic-version':'2023-06-01'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    const data=await resp.json();
+    aiReportText=data.content.map(b=>b.text||'').join('');
+    document.getElementById('ai-content').innerHTML=`<div style="background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:1rem;white-space:pre-wrap;font-size:13px;line-height:1.75;color:var(--color-text-primary)">${aiReportText}</div>`;
+  }catch(e){
+    document.getElementById('ai-content').innerHTML=`<div style="background:#FCEBEB;border:0.5px solid #F09595;border-radius:var(--border-radius-md);padding:1rem;color:#A32D2D;font-size:13px">Could not generate report.</div>`;
+  }
+}
+
+function copyReport(){
+  if(aiReportText){
+    navigator.clipboard.writeText(aiReportText)
+      .then(()=>showToast('Report copied to clipboard.'))
+      .catch(()=>showToast('Could not copy — please select and copy manually.'));
+  }
+}
+
+function printAIReport(){
+  if(!aiReportText){showToast('No report to print yet.');return;}
+  const issueDate=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  let headerHTML='';
+
+  if(!aiReportIsDept && aiReportInternId){
+    const i=interns.find(x=>x.id===aiReportInternId);
+    if(i){
+      const deptColors={Engineering:'#1B4F72',Design:'#6C3483',Marketing:'#784212',Finance:'#1A5276',HR:'#0E6655',Operations:'#7B241C','Data Science':'#155724','Cybersecurity':'#4A0E0E'};
+      const accentColor=deptColors[i.dept]||'#3B6D11';
+      const diffIcon=i.difficulty==='Hard'?'🔥':i.difficulty==='Medium'?'⚡':'✅';
+      const typeColor=i.type==='Major'?'#5B21B6':'#15803D';
+      const typeBg=i.type==='Major'?'#EDE9FE':'#F0FDF4';
+      const progressColor=i.progress>=80?'#3B6D11':i.progress>=50?'#BA7517':'#A32D2D';
+      const statusColor=i.status==='Completed'?'#3B6D11':i.status==='On Track'?'#185FA5':i.status==='At Risk'?'#854F0B':'#A32D2D';
+      const progressBarFill=`<div style="height:8px;background:#e9e8e2;border-radius:4px;overflow:hidden;margin:6px 0">
+        <div style="height:100%;width:${i.progress}%;background:${progressColor};border-radius:4px"></div></div>`;
+      headerHTML=`
+      <div style="border-bottom:2px solid ${accentColor};padding-bottom:20px;margin-bottom:24px">
+        <div style="font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:${accentColor};margin-bottom:8px">InternTrack · Internship Progress Report</div>
+        <div style="font-size:26px;font-weight:600;color:#1a1916;margin-bottom:4px">${i.fname} ${i.lname}</div>
+        <div style="font-size:13px;color:#6b6a64;margin-bottom:14px">${i.role||i.dept} &nbsp;·&nbsp; ${i.college||'N/A'}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+          <span style="background:${typeBg};color:${typeColor};border-radius:20px;padding:3px 12px;font-size:11px;font-weight:600">${i.type} Internship</span>
+          <span style="background:#f0f0f0;color:#555;border-radius:20px;padding:3px 12px;font-size:11px">${diffIcon} ${i.difficulty} Domain</span>
+          <span style="background:${statusColor}18;color:${statusColor};border-radius:20px;padding:3px 12px;font-size:11px;font-weight:600">${i.status}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;background:#f7f7f5;border-radius:8px;padding:14px">
+          <div><div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#9e9c95;margin-bottom:3px">Department</div><div style="font-size:13px;font-weight:500;color:#1a1916">${i.dept}</div></div>
+          <div><div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#9e9c95;margin-bottom:3px">Domain</div><div style="font-size:13px;font-weight:500;color:#1a1916">${i.domain||'—'}</div></div>
+          <div><div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#9e9c95;margin-bottom:3px">Duration</div><div style="font-size:12px;font-weight:500;color:#1a1916">${i.start} → ${i.end}</div></div>
+          <div><div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#9e9c95;margin-bottom:3px">Mentor</div><div style="font-size:12px;font-weight:500;color:#1a1916">${i.mentor||'—'}</div></div>
+        </div>
+        <div style="margin-top:14px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span style="color:#6b6a64">Overall Progress</span><span style="font-weight:600;color:${progressColor}">${i.progress}% &nbsp;·&nbsp; ${i.tasks.filter(t=>t.done).length}/${i.tasks.length} tasks completed</span></div>
+          ${progressBarFill}
+        </div>
+        ${i.skills&&i.skills.length?`<div style="margin-top:12px"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#9e9c95;margin-bottom:6px">Skills</div><div style="display:flex;flex-wrap:wrap;gap:5px">${i.skills.map(s=>`<span style="background:#f0efe9;color:#6b6a64;border-radius:20px;padding:2px 10px;font-size:11px;border:0.5px solid #dddbd4">${s}</span>`).join('')}</div></div>`:''}
+      </div>`;
+    }
+  } else if(aiReportIsDept){
+    headerHTML=`
+    <div style="border-bottom:2px solid #3B6D11;padding-bottom:20px;margin-bottom:24px">
+      <div style="font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#3B6D11;margin-bottom:8px">InternTrack · Programme Summary Report</div>
+      <div style="font-size:26px;font-weight:600;color:#1a1916;margin-bottom:4px">Department-wise Progress Summary</div>
+      <div style="font-size:13px;color:#6b6a64;margin-bottom:14px">Generated on ${issueDate} &nbsp;·&nbsp; ${interns.length} interns across ${[...new Set(interns.map(i=>i.dept))].length} departments</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;background:#f7f7f5;border-radius:8px;padding:14px">
+        <div><div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#9e9c95;margin-bottom:3px">Total Interns</div><div style="font-size:22px;font-weight:600;color:#1a1916">${interns.length}</div></div>
+        <div><div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#9e9c95;margin-bottom:3px">Avg Progress</div><div style="font-size:22px;font-weight:600;color:#3B6D11">${interns.length?Math.round(interns.reduce((a,i)=>a+i.progress,0)/interns.length):0}%</div></div>
+        <div><div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#9e9c95;margin-bottom:3px">Major / Minor</div><div style="font-size:22px;font-weight:600;color:#5B21B6">${interns.filter(i=>i.type==='Major').length} <span style="font-size:14px;color:#6b6a64">/ ${interns.filter(i=>i.type==='Minor').length}</span></div></div>
+        <div><div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#9e9c95;margin-bottom:3px">Completed</div><div style="font-size:22px;font-weight:600;color:#3B6D11">${interns.filter(i=>i.status==='Completed').length}</div></div>
+      </div>
+    </div>`;
+  }
+
+  // Format the AI report text with section headings bolded
+  const formattedText=aiReportText
+    .replace(/\n/g,'<br>')
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/^(\d+\).*?)(<br>)/gm,'<div style="font-weight:600;color:#1a1916;margin-top:12px;margin-bottom:2px">$1</div>');
+
+  const html=`<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>InternTrack Report</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fff;color:#1a1916;padding:0}
+  @media print{
+    body{margin:0}
+    .no-print{display:none!important}
+    @page{margin:15mm 20mm;size:A4}
+  }
+  .page{max-width:760px;margin:0 auto;padding:44px 48px 52px}
+  .report-body{font-size:13.5px;line-height:1.85;color:#2a2927;white-space:pre-wrap}
+  .footer{margin-top:40px;padding-top:16px;border-top:1px solid #e9e8e2;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#9e9c95}
+  .print-btn{position:fixed;bottom:24px;right:24px;background:#3B6D11;color:#fff;border:none;padding:10px 20px;border-radius:6px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:7px;box-shadow:0 4px 16px rgba(0,0,0,.15)}
+  .print-btn:hover{background:#2e5a0d}
+</style>
+</head>
+<body>
+<div class="page">
+  ${headerHTML}
+  <div style="font-size:13px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#9e9c95;margin-bottom:12px">AI-Generated Report</div>
+  <div class="report-body">${formattedText}</div>
+  <div class="footer">
+    <span>InternTrack · Completion &amp; Reporting System</span>
+    <span>Generated on ${issueDate}</span>
+  </div>
+</div>
+<button class="print-btn no-print" onclick="window.print()">🖨 Print / Save PDF</button>
+<script>
+  // Auto-trigger after short delay so page renders
+  setTimeout(()=>window.print(),400);
+<\/script>
+</body>
+</html>`;
+
+  const win=window.open('','_blank','width=860,height=700');
+  win.document.write(html);
+  win.document.close();
+}
+
+// ---- Keyboard support ----
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    document.querySelectorAll('.modal-bg.open').forEach(m=>m.classList.remove('open'));
+    closeConfirm();
+  }
+});
+
+// ---- Certificate Generation ----
+async function generateCertificate(internId){
+  selectedInternId=internId;
+  const i=interns.find(x=>x.id===internId);
+  if(!i)return;
+
+  document.getElementById('cert-loading').style.display='flex';
+  document.getElementById('cert-content').style.display='none';
+  document.getElementById('cert-footer').style.display='none';
+  document.getElementById('cert-modal').classList.add('open');
+
+  const done=i.tasks.filter(t=>t.done).map(t=>t.text);
+  const issueDate=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  const certNo=`IT-${String(i.id).padStart(4,'0')}-${new Date().getFullYear()}`;
+
+  try{
+    const prompt=`Write a 2-sentence citation (40-55 words) for an internship completion certificate. Be specific and professional. The intern is:
+Name: ${i.fname} ${i.lname}
+Role: ${i.role||'Intern'}
+Department: ${i.dept}
+College: ${i.college||'N/A'}
+Internship Type: ${i.type}
+Domain: ${i.domain||'N/A'}
+Difficulty: ${i.difficulty}
+Progress: ${i.progress}%
+Completed tasks: ${done.join(', ')||'core internship objectives'}
+Start: ${i.start}, End: ${i.end}
+Write ONLY the citation text, no preamble, no quotes. Start with "This certifies that".`;
+
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-dangerous-direct-browser-access':'true','anthropic-version':'2023-06-01'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:200,messages:[{role:'user',content:prompt}]})
+    });
+    const data=await resp.json();
+    const citation=data.content.map(b=>b.text||'').join('').trim();
+    document.getElementById('cert-printable').innerHTML=buildCertificateHTML(i,citation,issueDate,certNo);
+    document.getElementById('cert-loading').style.display='none';
+    document.getElementById('cert-content').style.display='block';
+    document.getElementById('cert-footer').style.display='flex';
+  }catch(e){
+    const fallback=`This certifies that ${i.fname} ${i.lname} has successfully completed the ${i.type} ${i.role||i.dept+' internship'} at our organisation, demonstrating dedication and professional growth throughout the programme duration from ${i.start} to ${i.end}.`;
+    document.getElementById('cert-printable').innerHTML=buildCertificateHTML(i,fallback,issueDate,certNo);
+    document.getElementById('cert-loading').style.display='none';
+    document.getElementById('cert-content').style.display='block';
+    document.getElementById('cert-footer').style.display='flex';
+  }
+}
+
+function buildCertificateHTML(i,citation,issueDate,certNo){
+  const deptColors={Engineering:'#1B4F72',Design:'#6C3483',Marketing:'#784212',Finance:'#1A5276',HR:'#0E6655',Operations:'#7B241C','Data Science':'#155724','Cybersecurity':'#4A0E0E'};
+  const accentColor=deptColors[i.dept]||'#3B6D11';
+  const diffLabel=i.difficulty==='Hard'?'🔥 Hard Domain':i.difficulty==='Medium'?'⚡ Medium Domain':'✅ Average Domain';
+  return`
+  <div style="background:#fff;padding:52px 56px 44px;position:relative;font-family:Georgia,'Times New Roman',serif;min-height:420px">
+    <div style="position:absolute;inset:14px;border:2px solid ${accentColor};opacity:.18;pointer-events:none"></div>
+    <div style="position:absolute;inset:18px;border:0.5px solid ${accentColor};opacity:.12;pointer-events:none"></div>
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:${accentColor};margin-bottom:10px">InternTrack · Completion &amp; Reporting</div>
+      <div style="font-size:34px;font-weight:400;color:#1a1916;letter-spacing:.01em;line-height:1.1">Certificate of Completion</div>
+      <div style="display:inline-flex;gap:8px;align-items:center;margin-top:10px">
+        <span style="font-size:11px;font-family:sans-serif;background:${i.type==='Major'?'#EDE9FE':'#F0FDF4'};color:${i.type==='Major'?'#5B21B6':'#15803D'};border-radius:20px;padding:3px 10px;font-weight:600">${i.type} Internship</span>
+        <span style="font-size:11px;font-family:sans-serif;background:#f0f0f0;color:#555;border-radius:20px;padding:3px 10px">${diffLabel}</span>
+      </div>
+      <div style="width:60px;height:2px;background:${accentColor};margin:14px auto 0"></div>
+    </div>
+    <div style="text-align:center;font-size:14px;color:#3a3936;line-height:1.85;max-width:480px;margin:0 auto 28px;font-style:italic">${citation}</div>
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="font-size:28px;font-weight:400;color:${accentColor};letter-spacing:.02em;border-bottom:1px solid ${accentColor}22;display:inline-block;padding-bottom:6px;min-width:260px">${i.fname} ${i.lname}</div>
+      <div style="font-size:12px;color:#6b6a64;margin-top:7px;font-family:sans-serif">${i.role||i.dept} &nbsp;·&nbsp; ${i.college||'Internship Programme'}</div>
+      ${i.domain?`<div style="font-size:11px;color:#9e9c95;margin-top:3px;font-family:sans-serif">Domain: ${i.domain}</div>`:''}
+    </div>
+    <div style="display:flex;justify-content:center;gap:36px;margin-bottom:32px;font-family:sans-serif">
+      <div style="text-align:center"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#9e9c95;margin-bottom:3px">Department</div><div style="font-size:13px;font-weight:500;color:#1a1916">${i.dept}</div></div>
+      <div style="width:1px;background:#e9e8e2"></div>
+      <div style="text-align:center"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#9e9c95;margin-bottom:3px">Duration</div><div style="font-size:13px;font-weight:500;color:#1a1916">${i.start} → ${i.end}</div></div>
+      <div style="width:1px;background:#e9e8e2"></div>
+      <div style="text-align:center"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#9e9c95;margin-bottom:3px">Completion</div><div style="font-size:13px;font-weight:500;color:${accentColor}">${i.progress}%</div></div>
+      <div style="width:1px;background:#e9e8e2"></div>
+      <div style="text-align:center"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#9e9c95;margin-bottom:3px">Mentor</div><div style="font-size:13px;font-weight:500;color:#1a1916">${i.mentor||'—'}</div></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;font-family:sans-serif">
+      <div style="text-align:center;min-width:140px"><div style="border-top:1px solid #ccc;padding-top:6px;font-size:11px;color:#6b6a64">Programme Director</div></div>
+      <div style="text-align:center">
+        <div style="width:70px;height:70px;border-radius:50%;border:2.5px solid ${accentColor};display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto">
+          <div style="font-size:9px;font-weight:700;letter-spacing:.06em;color:${accentColor};text-transform:uppercase;line-height:1.3">Intern<br>Track</div>
+        </div>
+        <div style="font-size:9px;color:#9e9c95;margin-top:5px">No. ${certNo}</div>
+      </div>
+      <div style="text-align:center;min-width:140px"><div style="border-top:1px solid #ccc;padding-top:6px;font-size:11px;color:#6b6a64">Date of Issue: ${issueDate}</div></div>
+    </div>
+  </div>`;
+}
+
+function printCertificate(){
+  const html=document.getElementById('cert-printable').innerHTML;
+  const win=window.open('','_blank','width=800,height=620');
+  win.document.write(`<!DOCTYPE html><html><head><title>Certificate</title><style>*{margin:0;padding:0;box-sizing:border-box}body{background:#fff}@media print{body{margin:0}}</style></head><body>${html}<script>window.onload=function(){window.print();}<\/script></body></html>`);
+  win.document.close();
+}
+
+// ================================================================
+// AUTH SYSTEM
+// ================================================================
+
+// Accounts store: {email, password, role:'admin'|'intern', fname, lname}
+// Admin account is pre-seeded. Interns can log in with their email.
+let accounts = [
+  {email:'admin@interntrack.com', password:'admin123', role:'admin', fname:'Admin', lname:'User'},
+];
+
+// Current session
+let currentUser = null; // {email, role, fname, lname, internId?}
+
+const ADMIN_SECRET = 'ADMIN2024';
+
+// Pending register data while waiting for admin secret
+let pendingRegister = null;
+
+function switchAuthTab(tab){
+  document.getElementById('tab-signin').classList.toggle('active', tab==='signin');
+  document.getElementById('tab-register').classList.toggle('active', tab==='register');
+  document.getElementById('signin-form').style.display = tab==='signin'?'block':'none';
+  document.getElementById('register-form').style.display = tab==='register'?'block':'none';
+  clearAuthError();
+}
+
+function selectRole(role){
+  document.getElementById('reg-role').value = role;
+  document.getElementById('role-card-intern').classList.toggle('selected', role==='intern');
+  document.getElementById('role-card-admin').classList.toggle('selected', role==='admin');
+}
+
+function togglePw(inputId, btn){
+  const inp = document.getElementById(inputId);
+  const isText = inp.type === 'text';
+  inp.type = isText ? 'password' : 'text';
+  btn.innerHTML = `<i class="ti ti-eye${isText?'':'-off'}"></i>`;
+}
+
+function showAuthError(msg, targetId='auth-error'){
+  const el = document.getElementById(targetId);
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+function clearAuthError(){
+  document.getElementById('auth-error').style.display='none';
+  const se = document.getElementById('secret-error');
+  if(se) se.style.display='none';
+}
+
+function quickLogin(email, password){
+  document.getElementById('si-email').value = email;
+  document.getElementById('si-pass').value = password;
+  doSignIn();
+}
+
+function doSignIn(){
+  clearAuthError();
+  const email = document.getElementById('si-email').value.trim().toLowerCase();
+  const pass  = document.getElementById('si-pass').value;
+  if(!email || !pass){ showAuthError('Please enter your email and password.'); return; }
+
+  // Check registered accounts first
+  let account = accounts.find(a => a.email.toLowerCase()===email && a.password===pass);
+
+  // Allow any intern to log in with email + 'intern123' if they exist in intern list
+  if(!account && pass==='intern123'){
+    const intern = interns.find(i => i.email.toLowerCase()===email);
+    if(intern){
+      account = {email:intern.email, password:'intern123', role:'intern', fname:intern.fname, lname:intern.lname};
+    }
+  }
+
+  if(!account){ showAuthError('Incorrect email or password. Please try again.'); return; }
+
+  // Resolve internId for intern role
+  let internId = null;
+  if(account.role==='intern'){
+    const match = interns.find(i=>i.email.toLowerCase()===account.email.toLowerCase());
+    internId = match ? match.id : null;
+  }
+
+  currentUser = {email:account.email, role:account.role, fname:account.fname, lname:account.lname, internId};
+  bootApp();
+}
+
+function doRegister(){
+  clearAuthError();
+  const fname = document.getElementById('reg-fname').value.trim();
+  const lname  = document.getElementById('reg-lname').value.trim();
+  const email  = document.getElementById('reg-email').value.trim().toLowerCase();
+  const pass   = document.getElementById('reg-pass').value;
+  const role   = document.getElementById('reg-role').value;
+
+  if(!fname||!lname||!email||!pass){ showAuthError('Please fill in all fields.'); return; }
+  if(pass.length < 6){ showAuthError('Password must be at least 6 characters.'); return; }
+  if(accounts.find(a=>a.email.toLowerCase()===email)){ showAuthError('An account with this email already exists.'); return; }
+
+  if(role==='admin'){
+    // Need secret verification
+    pendingRegister = {fname, lname, email, pass, role};
+    document.getElementById('admin-secret-input').value='';
+    document.getElementById('admin-secret-bg').classList.add('open');
+  } else {
+    // Intern: check they exist in the system
+    const match = interns.find(i=>i.email.toLowerCase()===email);
+    if(!match){
+      showAuthError('No intern profile found with this email. Ask your admin to add you first.');
+      return;
+    }
+    accounts.push({email, password:pass, role:'intern', fname:match.fname, lname:match.lname});
+    showToast(`Account created for ${fname}! Please sign in.`);
+    document.getElementById('reg-email').value='';
+    document.getElementById('reg-pass').value='';
+    switchAuthTab('signin');
+    document.getElementById('si-email').value=email;
+  }
+}
+
+function verifyAdminSecret(){
+  const val = document.getElementById('admin-secret-input').value.trim();
+  if(val !== ADMIN_SECRET){
+    document.getElementById('secret-error').textContent='Incorrect code. Hint: ADMIN2024';
+    document.getElementById('secret-error').style.display='block';
+    return;
+  }
+  if(!pendingRegister) return;
+  const {fname,lname,email,pass,role} = pendingRegister;
+  accounts.push({email, password:pass, role, fname, lname});
+  pendingRegister = null;
+  document.getElementById('admin-secret-bg').classList.remove('open');
+  showToast(`Admin account created for ${fname}! Please sign in.`);
+  document.getElementById('reg-email').value='';
+  document.getElementById('reg-pass').value='';
+  switchAuthTab('signin');
+  document.getElementById('si-email').value=email;
+}
+
+function doLogout(){
+  currentUser = null;
+  closeUserMenu();
+  // Clear search
+  document.getElementById('global-search').value='';
+  // Show auth screen
+  document.getElementById('auth-screen').style.display='flex';
+  document.getElementById('si-email').value='';
+  document.getElementById('si-pass').value='';
+  clearAuthError();
+}
+
+function bootApp(){
+  // Hide auth screen
+  document.getElementById('auth-screen').style.display='none';
+
+  // Set topbar badge
+  const isAdmin = currentUser.role==='admin';
+  const initials = (currentUser.fname[0]+(currentUser.lname||'')[0]||'').toUpperCase();
+  const av = document.getElementById('topbar-avatar');
+  av.textContent = initials;
+  av.style.background = isAdmin ? '#EAF3DE' : '#E6F1FB';
+  av.style.color = isAdmin ? '#3B6D11' : '#185FA5';
+  document.getElementById('topbar-name').textContent = `${currentUser.fname} ${currentUser.lname}`;
+  document.getElementById('topbar-role').textContent = isAdmin ? 'Admin' : 'Intern';
+  document.getElementById('user-menu-name').innerHTML = `<span style="color:var(--color-text-secondary);font-size:11px">${currentUser.email}</span><br><span class="badge ${isAdmin?'badge-green':'badge-blue'}" style="margin-top:3px">${isAdmin?'Admin':'Intern'}</span>`;
+
+  // Show/hide Add Intern button
+  document.getElementById('btn-add-intern').style.display = isAdmin ? '' : 'none';
+
+  // Lock down nav for interns
+  applyNavPermissions();
+
+  // If intern, go straight to their profile page
+  if(!isAdmin && currentUser.internId){
+    currentPage='dashboard';
+    renderPage();
+  } else {
+    renderPage();
+  }
+}
+
+function applyNavPermissions(){
+  const isAdmin = currentUser && currentUser.role==='admin';
+  // Pages only admins can see fully: reports, certificates, skills, contact
+  const adminOnlyNav = ['nav-reports','nav-certificates','nav-skills','nav-contact'];
+  adminOnlyNav.forEach(id=>{
+    const el = document.getElementById(id);
+    if(el){
+      if(isAdmin) el.classList.remove('nav-disabled');
+      else el.classList.add('nav-disabled');
+    }
+  });
+}
+
+function toggleUserMenu(){
+  const m = document.getElementById('user-menu');
+  m.style.display = m.style.display==='none' ? 'block' : 'none';
+}
+function closeUserMenu(){
+  const m = document.getElementById('user-menu');
+  if(m) m.style.display='none';
+}
+document.addEventListener('click', e=>{
+  const badge = document.getElementById('user-badge-btn');
+  const menu  = document.getElementById('user-menu');
+  if(badge && menu && !badge.contains(e.target) && !menu.contains(e.target)){
+    menu.style.display='none';
+  }
+});
+
+function goToMyProfile(){
+  closeUserMenu();
+  if(currentUser && currentUser.internId){
+    viewIntern(currentUser.internId);
+  } else {
+    showToast('No intern profile linked to your account.');
+  }
+}
+
+// ---- Role-guard helpers ----
+function isAdmin(){ return currentUser && currentUser.role==='admin'; }
+function myInternId(){ return currentUser ? currentUser.internId : null; }
+
+// Named wrappers with auth guards
+function openAddModal(){
+  if(currentUser && !isAdmin()){ showToast('Only admins can add interns.'); return; }
+  _coreOpenAddModal();
+}
+
+function confirmDelete(){
+  if(currentUser && !isAdmin()){ showToast('Only admins can delete interns.'); return; }
+  const i=interns.find(x=>x.id===selectedInternId);
+  if(!i)return;
+  document.getElementById('confirm-msg').textContent=`This will permanently remove ${i.fname} ${i.lname} and all their data. This cannot be undone.`;
+  document.getElementById('confirm-modal').classList.add('open');
+}
+
+// Post-render DOM tweaks for interns
+function _applyInternDOM(){
+  const id = myInternId();
+  if(!id) return;
+
+  // Dashboard: hide add button (already done via CSS but belt+suspenders)
+  const addBtn = document.getElementById('btn-add-intern');
+  if(addBtn) addBtn.style.display='none';
+
+  // Interns page: remove edit/delete from other interns' rows
+  if(currentPage==='interns'){
+    document.querySelectorAll('tr').forEach(row=>{
+      // hide eye button on rows that aren't this intern
+      const eyeBtn = row.querySelector('button');
+      if(eyeBtn){
+        const onclick = eyeBtn.getAttribute('onclick')||'';
+        const match = onclick.match(/viewIntern\((\d+)\)/);
+        if(match && parseInt(match[1])!==id) eyeBtn.style.display='none';
+      }
+    });
+  }
+
+  // Tasks page: dim cards that aren't this intern's
+  if(currentPage==='tasks'){
+    document.querySelectorAll('.section-card').forEach(card=>{
+      const checks = card.querySelectorAll('.task-check');
+      checks.forEach(c=>{
+        const onclick = c.getAttribute('onclick')||'';
+        const match = onclick.match(/toggleTask\((\d+),/);
+        if(match && parseInt(match[1])!==id){
+          c.style.pointerEvents='none';
+          c.style.opacity='.4';
+        }
+      });
+      // Dim entire card slightly if not theirs
+      const heading = card.querySelector('.intern-info .avatar');
+      // We check via the avatar letter - approximate: dim if no matching task for this intern
+      const firstCheck = card.querySelector('.task-check');
+      if(firstCheck){
+        const m = (firstCheck.getAttribute('onclick')||'').match(/toggleTask\((\d+),/);
+        if(m && parseInt(m[1])!==id){
+          card.style.opacity='.5';
+          card.style.pointerEvents='none';
+        }
+      }
+    });
+  }
+
+  // Attendance page: force dropdown to own intern
+  const attSel = document.getElementById('att-intern-select');
+  if(attSel){
+    attSel.value = id;
+    attSel.disabled = true;
+    // Disable all "click row" actions in summary table rows except own
+    document.querySelectorAll('tr[onclick]').forEach(r=>{
+      const m=(r.getAttribute('onclick')||'').match(/changeAttIntern\((\d+)\)/);
+      if(m && parseInt(m[1])!==id) r.removeAttribute('onclick');
+    });
+  }
+
+  // Weekly page: force dropdown to own intern
+  const wkSel = document.getElementById('weekly-intern-select');
+  if(wkSel){
+    wkSel.value = id;
+    wkSel.disabled = true;
+    document.querySelectorAll('tr[onclick]').forEach(r=>{
+      const m=(r.getAttribute('onclick')||'').match(/changeWeeklyIntern\((\d+)\)/);
+      if(m && parseInt(m[1])!==id) r.removeAttribute('onclick');
+    });
+    // Right panel: disable clicking other interns
+    document.querySelectorAll('.att-summary-row[onclick]').forEach(r=>{
+      const m=(r.getAttribute('onclick')||'').match(/changeWeeklyIntern\((\d+)\)/);
+      if(m && parseInt(m[1])!==id) r.removeAttribute('onclick');
+    });
+  }
+
+  // View modal: hide Delete and Edit buttons for interns viewing other profiles
+  // (handled by confirmDelete/openEditFromView guards above)
+}
+
+// Guard openEditFromView for interns editing only their own profile
+function openEditFromView(){
+  if(currentUser && !isAdmin() && selectedInternId !== myInternId()){
+    showToast('You can only edit your own profile.');
+    return;
+  }
+  _realOpenEditFromView();
+}
+
+// ---- switchPage with role guard ----
+function switchPage(page){
+  const restrictedForInterns = ['reports','certificates','skills','contact'];
+  if(currentUser && !isAdmin() && restrictedForInterns.includes(page)){
+    showToast('That section is for admins only.');
+    return;
+  }
+  _coreSwitchPage(page);
+}
+
+// ---- Boot ----
+switchAuthTab('signin');
+</script>
+</body>
+</html>
